@@ -236,6 +236,7 @@
   .opt-meta{ font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text-dim); margin-top: 4px; }
   .opt-items{ margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--text-dim); line-height: 1.7; }
   .opt-items a{ color: var(--copper); text-decoration: none; margin-left: 6px; font-size: 12px; }
+  label .opt{ font-weight: 400; color: var(--text-dim); font-size: 13px; }
   .check-row{ display: flex; align-items: center; gap: 8px; font-size: 14px; color: #c7cbd4; margin-top: 12px; }
   /* --- FPS bars --- */
   .fps-scale, .fps-row{ display: grid; grid-template-columns: minmax(120px, 32%) 1fr 116px; gap: 12px; align-items: center; }
@@ -391,7 +392,7 @@
   <main class="chassis" id="form-panel">
     <div class="screws"><span></span><span></span><span></span><span></span></div>
     <h1>What should your PC upgrade next?</h1>
-    <p class="sub">Enter your full spec below and get a health score, FPS estimates, and specific upgrade suggestions.</p>
+    <p class="sub">Enter your CPU and GPU — everything else is optional — and get a health score, FPS estimates, and specific upgrade suggestions.</p>
     <div class="game-banner" id="game-banner" hidden></div>
     <details class="howcalc" style="margin: 16px 0 0;">
       <summary>Not sure what parts you have? Click here</summary>
@@ -432,12 +433,13 @@
         </select>
       </div>
       <div>
-        <label for="mobo">Motherboard</label>
+        <label for="mobo">Motherboard <span class="opt">(optional)</span></label>
         <div class="field">
           <input type="text" id="mobo" placeholder="Start typing a board, like ASUS Z790" autocomplete="off">
           <div class="autocomplete-list" id="mobo-ac"></div>
         </div>
         <div class="preview" id="mobo-preview"></div>
+        <div class="hint-row">Skip it if you don't know — it barely affects performance. We only use it to check that a CPU fits.</div>
       </div>
     </div>
     <div class="rail-label"><span class="dot"></span><span>Storage &amp; power</span></div>
@@ -461,13 +463,14 @@
         </select>
       </div>
     </div>
+    <div class="hint-row" style="margin:20px 0 12px;">Most PCs already have a power supply and cooler that fit their parts, so leave these on "Not sure" if you'd have to open the case to check. We'll tell you what wattage your parts need either way.</div>
     <div class="grid2">
       <div>
-        <label for="psu">Power supply</label>
+        <label for="psu">Power supply <span class="opt">(optional)</span></label>
         <select id="psu">
-          <option value="notsure">Not sure</option>
+          <option value="notsure" selected>Not sure</option>
           <option value="450">450W</option>
-          <option value="550" selected>550W</option>
+          <option value="550">550W</option>
           <option value="650">650W</option>
           <option value="750">750W</option>
           <option value="850">850W</option>
@@ -475,9 +478,10 @@
         </select>
       </div>
       <div>
-        <label for="cooling">CPU cooler</label>
+        <label for="cooling">CPU cooler <span class="opt">(optional)</span></label>
         <select id="cooling">
-          <option value="stock" selected>Stock cooler</option>
+          <option value="notsure" selected>Not sure</option>
+          <option value="stock">Stock cooler (came with the CPU)</option>
           <option value="air">Aftermarket air cooler</option>
           <option value="aio">AIO liquid cooler</option>
         </select>
@@ -3184,7 +3188,7 @@ function estimateBuildValue(inputs, cpuTier, gpuTier, moboInfo) {
     items.push({ label: "Motherboard (assumed)", price: 110 });
   }
 
-  const coolPrice = inputs.cooling === "stock" ? 0 : inputs.cooling === "air" ? 40 : 90;
+  const coolPrice = inputs.cooling === "air" ? 40 : inputs.cooling === "aio" ? 90 : 0;
   if (coolPrice > 0) items.push({ label: inputs.cooling === "air" ? "Aftermarket air cooler" : "AIO liquid cooler", price: coolPrice });
 
   const total = items.reduce((s, i) => s + i.price, 0);
@@ -3450,7 +3454,7 @@ function renderResults(inputs) {
     const recommendedPsu = Math.ceil((estimatedDraw * 1.3) / 50) * 50;
 
     if (psu === "notsure") {
-      recs.push({ text: `Your setup draws roughly ${estimatedDraw}W under load (estimated). Aim for a PSU rated at least ${recommendedPsu}W from a reputable brand for safe headroom.`, type: "" });
+      recs.push({ text: `Your parts draw roughly ${estimatedDraw}W under load (estimated), so a ${recommendedPsu}W+ power supply from a reputable brand is the safe target. If your PC runs games without shutting off or crashing, your current one is almost certainly fine — this mostly matters when you upgrade. (The wattage is printed on a sticker on the power supply itself.)`, type: "" });
     } else {
       const psuW = psu === "1000" ? 1000 : parseInt(psu, 10);
       if (psuW < recommendedPsu) {
@@ -3468,7 +3472,10 @@ function renderResults(inputs) {
   }
 
   // ---- Cooling ----
-  if (cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140 && cooling === "stock") {
+  const hotCpu = cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140;
+  if (cooling === "notsure") {
+    if (hotCpu) recs.push({ text: `Your CPU (${cpuInput}) runs hot under load. If it's still on a basic stock cooler, a ~$35 tower air cooler would stop it throttling during long sessions — if you already have a decent aftermarket cooler, you're fine.`, type: "" });
+  } else if (hotCpu && cooling === "stock") {
     recs.push({
       text: `Your CPU (${cpuInput}) runs hot under load, and a stock cooler will likely cause thermal throttling, especially during longer gaming or rendering sessions. An aftermarket cooler would let it sustain higher clocks.`,
       type: "priority",
@@ -3510,7 +3517,7 @@ function renderResults(inputs) {
   const gpuSub = gpuTier !== null ? Math.round(Math.min(gpuTier / 11.5, 1) * 100) : null;
   const ramSub = ram >= 32 ? 100 : ram === 16 ? 75 : ram === 8 ? 40 : 20;
   const stoSub = storageType === "nvme_ssd" ? (storageCap >= 512 ? 100 : 80) : storageType === "sata_ssd" ? 60 : 30;
-  const coolSub = cooling === "aio" ? 100 : cooling === "air" ? 80 : (cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140 ? 40 : 70);
+  const coolSub = cooling === "notsure" ? null : cooling === "aio" ? 100 : cooling === "air" ? 80 : (cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140 ? 40 : 70);
 
   const subs = [
     { label: "CPU", val: cpuSub }, { label: "GPU", val: gpuSub }, { label: "RAM", val: ramSub },
@@ -3732,7 +3739,7 @@ function renderResults(inputs) {
         html += `<div class="opt-card">
           ${o.tag ? `<div class="opt-tag">${o.tag}</div>` : ""}
           <div class="opt-head"><span>${esc(o.title)}</span><span class="gain" style="font-size:14px;">≈ +${o.gain}% FPS</span></div>
-          <div class="opt-meta">≈ $${o.cost} total · ${esc(game.name)}: ${before} → ${after} FPS</div>
+          <div class="opt-meta">≈ $${o.cost} total · ${esc(game.name)}: ${before} → ${after} FPS${psu === "notsure" ? ` · needs a ${o.needW}W+ power supply` : ""}</div>
           <ul class="opt-items">${o.items.map(it => `<li>${partIcon(it.name, it.kind)}<span class="grow">${esc(it.name)} — ≈$${it.usd}${it.used ? " used" : ""}</span>${it.link ? `<a class="buy" href="${it.link}" target="_blank" rel="noopener noreferrer${it.used ? "" : " sponsored"}">${it.used ? "Find used" : "View price"}</a>` : ""}</li>`).join("")}</ul>
         </div>`;
       });
@@ -3899,7 +3906,7 @@ function budgetOptions(st, budget) {
       const need = RAM_TYPE[c.socket], have = cpuSocket ? RAM_TYPE[cpuSocket] : null;
       if (need !== have) items.push({ name: `${ramGb}GB ${need} RAM (your current RAM won't fit)`, usd: RAM_USD[need][ramGb], link: shopLink(`${ramGb}GB ${need} RAM kit`) });
     }
-    if (!c.cooler && cooling === "stock") items.push({ name: "Tower air cooler (this CPU has none in the box)", usd: COOLER_USD, link: shopLink("tower CPU air cooler") });
+    if (!c.cooler && (cooling === "stock" || cooling === "notsure")) items.push({ name: cooling === "notsure" ? "Tower air cooler (this CPU has none in the box — skip if you already have one)" : "Tower air cooler (this CPU has none in the box)", usd: COOLER_USD, link: shopLink("tower CPU air cooler") });
     return items;
   }
   const gpuItem = g => ({ name: g.used ? `Used ${g.name}` : g.name, kind: "gpu", usd: g.usd, used: !!g.used, link: g.used ? ebayLink(g.name) : shopLink(g.name) });
@@ -3911,7 +3918,8 @@ function budgetOptions(st, budget) {
     if (cost > budget) return;
     const gain = fpsGainPct(cpuTier, gpuTier, cpuT, gpuT, resKey, setK);
     if (gain === null || gain < 3) return;
-    opts.push({ title, items, cost, gain, cpuT, gpuT });
+    const needW = Math.ceil((estCpuWatts(cpuT, cpuName) + estGpuWatts(gpuT, gpuName) + 90) * 1.3 / 50) * 50;
+    opts.push({ title, items, cost, gain, cpuT, gpuT, needW });
   }
   gpuCands.forEach(g => add(g.used ? `Used ${g.name}` : g.name, [gpuItem(g)], cpuTier, g.minTier, cpuInput, g.name));
   cpuCands.forEach(c => add(c.name, cpuItems(c), c.minTier, gpuTier, c.name, gpuInput));
