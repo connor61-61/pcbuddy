@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCBuddy Play — daily PC build challenge, Higher or Lower FPS &amp; Price Is Right</title>
+<meta name="description" content="Free PC hardware mini games: build the fastest PC on a budget in the daily challenge, guess higher or lower FPS, and guess what parts cost in 2026.">
+<link rel="canonical" href="https://pcbuddyy.netlify.app/play/">
+<meta property="og:title" content="PCBuddy Play — daily PC build challenge, Higher or Lower FPS &amp; Price Is Right">
+<meta property="og:description" content="Free PC hardware mini games: build the fastest PC on a budget in the daily challenge, guess higher or lower FPS, and guess what parts cost in 2026.">
+<meta name="theme-color" content="#0a0d0a">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pcbuddyy.netlify.app/play/">
+<meta property="og:image" content="https://pcbuddyy.netlify.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0d0a;--panel:#10160f;--panel2:#0c110c;--line:#243228;--soft:#182119;--copper:#cf8a4f;--copper2:#e8a868;--signal:#7fd1a0;--warn:#e3b25f;--alert:#e2665a;--text:#e9efe7;--dim:#8a9a8d}
+*{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--text);background:var(--bg);background-image:linear-gradient(rgba(127,209,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(127,209,160,.05) 1px,transparent 1px);background-size:64px 64px;padding:40px 18px 60px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:14px}.top a{color:var(--text);text-decoration:none;font-family:'Archivo',sans-serif;font-weight:800;font-size:19px}.top nav a{font-family:inherit;font-weight:500;font-size:14px;color:var(--copper);margin-left:16px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);padding:36px 40px;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}@media(max-width:620px){.panel{padding:26px 20px}}
+h1{font-family:'Archivo',sans-serif;font-size:32px;line-height:1.15;margin:0 0 10px;background:linear-gradient(90deg,#cfe4d7,#f0c896);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:'Archivo',sans-serif;font-size:19px;margin:34px 0 8px}p{margin:8px 0;color:#d5ddd3}.dim{color:var(--dim);font-size:13.5px}
+.answer{border-left:2px solid var(--signal);background:rgba(127,209,160,.06);padding:12px 16px;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:13.5px;margin-top:8px}th{text-align:right;font-weight:500;color:var(--dim);font-size:11.5px;padding:0 0 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:9px 0;border-bottom:1px solid var(--soft)}
+.g{color:var(--signal)}.w{color:var(--warn)}.b{color:var(--alert)}
+.cta{display:inline-block;margin-top:22px;padding:14px 22px;background:linear-gradient(90deg,var(--copper),var(--copper2));color:#0a0d0a;font-weight:600;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.links{columns:2;padding-left:18px}.links a,a{color:var(--copper)}footer{margin-top:26px;text-align:center;font-size:12.5px;color:#6b7180}
+.hero{margin:-36px -40px 22px;padding:34px 40px 26px;background:linear-gradient(135deg,hsl(var(--h) 45% 17%),hsl(calc(var(--h) + 35) 35% 9%));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border:1px solid hsl(var(--h) 60% 60% / .25);border-radius:50%;box-shadow:0 0 0 30px hsl(var(--h) 60% 60% / .05),0 0 0 70px hsl(var(--h) 60% 60% / .04)}
+.hero .cat{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:hsl(var(--h) 70% 72%)}
+.hero h1{margin-top:6px}
+@media(max-width:620px){.hero{margin:-26px -20px 20px;padding:26px 20px 20px}}
+.badge{display:inline-block;margin-top:6px;padding:5px 11px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.badge.b1{color:var(--signal)}.badge.b2{color:#8fd0c0}.badge.b3{color:var(--warn)}.badge.b4{color:var(--alert)}
+.chip{display:inline-block;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;font-weight:600;padding:2px 7px;border:1px solid currentColor;white-space:nowrap}
+tr.t1 td:first-child{box-shadow:inset 3px 0 0 var(--signal);padding-left:10px}tr.t2 td:first-child{box-shadow:inset 3px 0 0 #8fd0c0;padding-left:10px}tr.t3 td:first-child{box-shadow:inset 3px 0 0 var(--warn);padding-left:10px}tr.t4 td:first-child{box-shadow:inset 3px 0 0 var(--alert);padding-left:10px}
+.t1 .chip{color:var(--signal)}.t2 .chip{color:#8fd0c0}.t3 .chip{color:var(--warn)}.t4 .chip{color:var(--alert)}
+.resbar{display:none;gap:6px;margin-top:10px}.resbar button{flex:1;background:none;border:1px solid var(--line);color:var(--dim);padding:8px;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer}.resbar button[aria-pressed="true"]{color:var(--copper2);border-color:var(--copper)}
+@media(max-width:560px){.resbar{display:flex}.restbl:not(.show-1080p) .c1080,.restbl:not(.show-1440p) .c1440,.restbl:not(.show-4k) .c4k{display:none}.restbl .ctier{display:none}}
+.themebtn{background:none;border:1px solid var(--line);color:var(--dim);font:500 12px 'IBM Plex Mono',monospace;padding:5px 9px;cursor:pointer;margin-left:16px}
+html[data-theme="light"]{--bg:#f2efe7;--panel:#fcfbf7;--panel2:#f5f2eb;--line:#d6d0c2;--soft:#e8e3d7;--copper:#a35d26;--copper2:#9a5218;--signal:#23784a;--warn:#946a12;--alert:#b93a30;--text:#1b201c;--dim:#5b645d}
+html[data-theme="light"] body{background-image:linear-gradient(rgba(35,120,74,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(35,120,74,.06) 1px,transparent 1px)}
+html[data-theme="light"] p{color:#2b322d}html[data-theme="light"] h1{background:linear-gradient(90deg,#1f4a31,#96501b);-webkit-background-clip:text;background-clip:text}
+html[data-theme="light"] .hero{background:linear-gradient(135deg,hsl(var(--h) 55% 90%),hsl(calc(var(--h) + 35) 45% 95%))}html[data-theme="light"] .hero .cat{color:hsl(var(--h) 55% 32%)}
+html[data-theme="light"] .badge.b2,html[data-theme="light"] .t2 .chip{color:#1f7a6a}html[data-theme="light"] tr.t2 td:first-child{box-shadow:inset 3px 0 0 #1f7a6a}
+html[data-theme="light"] .cta{color:#fff}
+</style>
+<script>try{var t=localStorage.getItem("pcb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/">PCBuddy</a><nav><a href="/play/">Play</a><a href="/games/">Games</a><a href="/how-it-works/">How we estimate</a><button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
+<main class="panel">
+
+<h1>PCBuddy Play</h1>
+<p>Three quick games built on the same FPS estimates and prices as the main checker. Share your score with friends.</p>
+<div class="gtabs" role="tablist">
+  <button type="button" class="gtab" data-game="daily" role="tab">Daily Build</button>
+  <button type="button" class="gtab" data-game="higher" role="tab">Higher or Lower</button>
+  <button type="button" class="gtab" data-game="price" role="tab">Price Is Right</button>
+</div>
+<section class="game" id="game-daily" hidden></section>
+<section class="game" id="game-higher" hidden></section>
+<section class="game" id="game-price" hidden></section>
+<p class="dim" style="margin-top:26px;">FPS numbers are PCBuddy estimates (High settings), and prices were checked Dec 2026 — see <a href="/how-it-works/">how we estimate</a>.</p>
+<link rel="stylesheet" href="/play/play.css">
+<script src="/play/data.js"></script>
+<script src="/play/play.js"></script>
+</main>
+<footer>Estimates, not benchmarks — see <a href="/how-it-works/">how we estimate</a>. Data last checked Dec 2026.<br>PCBuddy is free and runs entirely in your browser.</footer>
+</div>
+<script>
+(function(){var b=document.getElementById("themebtn");function s(t){document.documentElement.setAttribute("data-theme",t);b.textContent=t==="light"?"Dark mode":"Light mode";}
+s(document.documentElement.getAttribute("data-theme")==="light"?"light":"dark");
+b.addEventListener("click",function(){var t=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";s(t);try{localStorage.setItem("pcb-theme",t)}catch(e){}});
+document.querySelectorAll(".resbar button").forEach(function(btn){btn.addEventListener("click",function(){var t=document.querySelector(".restbl");t.className="restbl show-"+btn.dataset.res;document.querySelectorAll(".resbar button").forEach(function(x){x.setAttribute("aria-pressed",x===btn?"true":"false")});});});})();
+</script>
+</body>
+</html>
