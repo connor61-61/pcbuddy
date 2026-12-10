@@ -9,6 +9,10 @@
 <meta property="og:title" content="Can my PC run Cyberpunk 2077? FPS by graphics card (1080p, 1440p, 4K) — PCBuddy">
 <meta property="og:description" content="Estimated Cyberpunk 2077 FPS for 19 graphics cards at 1080p, 1440p and 4K, the GPU and CPU you need for 60 and 144 FPS, and a free checker for your exact PC.">
 <meta name="theme-color" content="#0a0d0a">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pcbuddyy.netlify.app/games/cyberpunk-2077/">
+<meta property="og:image" content="https://pcbuddyy.netlify.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0d0a;--panel:#10160f;--panel2:#0c110c;--line:#243228;--soft:#182119;--copper:#cf8a4f;--copper2:#e8a868;--signal:#7fd1a0;--warn:#e3b25f;--alert:#e2665a;--text:#e9efe7;--dim:#8a9a8d}
@@ -22,38 +26,59 @@ table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;
 .g{color:var(--signal)}.w{color:var(--warn)}.b{color:var(--alert)}
 .cta{display:inline-block;margin-top:22px;padding:14px 22px;background:linear-gradient(90deg,var(--copper),var(--copper2));color:#0a0d0a;font-weight:600;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
 .links{columns:2;padding-left:18px}.links a,a{color:var(--copper)}footer{margin-top:26px;text-align:center;font-size:12.5px;color:#6b7180}
+.hero{margin:-36px -40px 22px;padding:34px 40px 26px;background:linear-gradient(135deg,hsl(var(--h) 45% 17%),hsl(calc(var(--h) + 35) 35% 9%));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border:1px solid hsl(var(--h) 60% 60% / .25);border-radius:50%;box-shadow:0 0 0 30px hsl(var(--h) 60% 60% / .05),0 0 0 70px hsl(var(--h) 60% 60% / .04)}
+.hero .cat{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:hsl(var(--h) 70% 72%)}
+.hero h1{margin-top:6px}
+@media(max-width:620px){.hero{margin:-26px -20px 20px;padding:26px 20px 20px}}
+.badge{display:inline-block;margin-top:6px;padding:5px 11px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.badge.b1{color:var(--signal)}.badge.b2{color:#8fd0c0}.badge.b3{color:var(--warn)}.badge.b4{color:var(--alert)}
+.chip{display:inline-block;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;font-weight:600;padding:2px 7px;border:1px solid currentColor;white-space:nowrap}
+tr.t1 td:first-child{box-shadow:inset 3px 0 0 var(--signal);padding-left:10px}tr.t2 td:first-child{box-shadow:inset 3px 0 0 #8fd0c0;padding-left:10px}tr.t3 td:first-child{box-shadow:inset 3px 0 0 var(--warn);padding-left:10px}tr.t4 td:first-child{box-shadow:inset 3px 0 0 var(--alert);padding-left:10px}
+.t1 .chip{color:var(--signal)}.t2 .chip{color:#8fd0c0}.t3 .chip{color:var(--warn)}.t4 .chip{color:var(--alert)}
+.resbar{display:none;gap:6px;margin-top:10px}.resbar button{flex:1;background:none;border:1px solid var(--line);color:var(--dim);padding:8px;font:600 13px 'IBM Plex Mono',monospace;cursor:pointer}.resbar button[aria-pressed="true"]{color:var(--copper2);border-color:var(--copper)}
+@media(max-width:560px){.resbar{display:flex}.restbl:not(.show-1080p) .c1080,.restbl:not(.show-1440p) .c1440,.restbl:not(.show-4k) .c4k{display:none}.restbl .ctier{display:none}}
+.themebtn{background:none;border:1px solid var(--line);color:var(--dim);font:500 12px 'IBM Plex Mono',monospace;padding:5px 9px;cursor:pointer;margin-left:16px}
+html[data-theme="light"]{--bg:#f2efe7;--panel:#fcfbf7;--panel2:#f5f2eb;--line:#d6d0c2;--soft:#e8e3d7;--copper:#a35d26;--copper2:#9a5218;--signal:#23784a;--warn:#946a12;--alert:#b93a30;--text:#1b201c;--dim:#5b645d}
+html[data-theme="light"] body{background-image:linear-gradient(rgba(35,120,74,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(35,120,74,.06) 1px,transparent 1px)}
+html[data-theme="light"] p{color:#2b322d}html[data-theme="light"] h1{background:linear-gradient(90deg,#1f4a31,#96501b);-webkit-background-clip:text;background-clip:text}
+html[data-theme="light"] .hero{background:linear-gradient(135deg,hsl(var(--h) 55% 90%),hsl(calc(var(--h) + 35) 45% 95%))}html[data-theme="light"] .hero .cat{color:hsl(var(--h) 55% 32%)}
+html[data-theme="light"] .badge.b2,html[data-theme="light"] .t2 .chip{color:#1f7a6a}html[data-theme="light"] tr.t2 td:first-child{box-shadow:inset 3px 0 0 #1f7a6a}
+html[data-theme="light"] .cta{color:#fff}
 </style>
+<script>try{var t=localStorage.getItem("pcb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="/">PCBuddy</a><nav><a href="/games/">Games</a><a href="/how-it-works/">How we estimate</a></nav></div>
+<div class="top"><a href="/">PCBuddy</a><nav><a href="/games/">Games</a><a href="/how-it-works/">How we estimate</a><button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
 <main class="panel">
 
-<h1>Can my PC run Cyberpunk 2077?</h1>
+<div class="hero" style="--h:17"><div class="cat">Demanding AAA</div><h1>Can my PC run Cyberpunk 2077?</h1><div><span class="badge b3">Needs a strong GPU</span></div></div>
 <div class="answer">For about <strong>60 FPS at 1080p on High</strong>, you need roughly an <strong>RTX 3060 Ti</strong> or better, with a CPU around the <strong>Ryzen 5 3600</strong> or newer. For <strong>144 FPS</strong>: even the fastest hardware will struggle at High — drop settings or use upscaling. At 1440p, plan on an RX 7800 XT or better for 60 FPS.</div>
 <a class="cta" href="/?game=cyberpunk-2077">Check your exact PC for Cyberpunk 2077 →</a>
 <h2>Estimated Cyberpunk 2077 FPS by graphics card</h2>
-<p class="dim">High settings, no upscaling or frame generation, paired with a Ryzen 5 5600-class CPU. Green = 60+ FPS, yellow = 30–59, red = under 30.</p>
-<table><thead><tr><th>Graphics card</th><th>1080p</th><th>1440p</th><th>4K</th></tr></thead><tbody>
-<tr><td>GTX 1060 6GB</td><td class="w">40</td><td class="b">25</td><td class="b">20</td></tr>
-<tr><td>GTX 1660 Super</td><td class="w">45</td><td class="w">35</td><td class="b">20</td></tr>
-<tr><td>RX 6600</td><td class="w">50</td><td class="w">35</td><td class="b">25</td></tr>
-<tr><td>RTX 2070</td><td class="w">55</td><td class="w">40</td><td class="b">25</td></tr>
-<tr><td>RTX 3060</td><td class="w">55</td><td class="w">40</td><td class="b">25</td></tr>
-<tr><td>RTX 3060 Ti</td><td class="g">65</td><td class="w">45</td><td class="w">30</td></tr>
-<tr><td>RX 6700 XT</td><td class="g">70</td><td class="w">50</td><td class="w">35</td></tr>
-<tr><td>RTX 4060</td><td class="g">65</td><td class="w">45</td><td class="w">30</td></tr>
-<tr><td>RTX 5060</td><td class="g">65</td><td class="w">50</td><td class="w">30</td></tr>
-<tr><td>RTX 3070</td><td class="g">70</td><td class="w">50</td><td class="w">35</td></tr>
-<tr><td>RX 9060 XT</td><td class="g">65</td><td class="w">50</td><td class="w">30</td></tr>
-<tr><td>RX 7800 XT</td><td class="g">70</td><td class="g">60</td><td class="w">40</td></tr>
-<tr><td>RTX 4070</td><td class="g">70</td><td class="g">60</td><td class="w">40</td></tr>
-<tr><td>RTX 5070</td><td class="g">70</td><td class="g">65</td><td class="w">45</td></tr>
-<tr><td>RX 9070 XT</td><td class="g">70</td><td class="g">70</td><td class="w">50</td></tr>
-<tr><td>RTX 4080</td><td class="g">70</td><td class="g">70</td><td class="w">50</td></tr>
-<tr><td>RTX 5080</td><td class="g">70</td><td class="g">70</td><td class="g">60</td></tr>
-<tr><td>RTX 4090</td><td class="g">70</td><td class="g">70</td><td class="g">65</td></tr>
-<tr><td>RTX 5090</td><td class="g">70</td><td class="g">70</td><td class="g">70</td></tr>
+<p class="dim">High settings, no upscaling or frame generation, paired with a Ryzen 5 5600-class CPU. Tier labels are for 1080p: Ultra-ready = 120+ FPS, Smooth = 60+, Playable = 30+, Struggles = under 30.</p>
+<div class="resbar" role="group" aria-label="Resolution"><button type="button" data-res="1080p" aria-pressed="true">1080p</button><button type="button" data-res="1440p" aria-pressed="false">1440p</button><button type="button" data-res="4k" aria-pressed="false">4K</button></div>
+<table class="restbl show-1080p"><thead><tr><th>Graphics card</th><th class="ctier">Tier (1080p)</th><th class="c1080">1080p</th><th class="c1440">1440p</th><th class="c4k">4K</th></tr></thead><tbody>
+<tr class="t3"><td>GTX 1060 6GB</td><td class="ctier"><span class="chip">Playable</span></td><td class="w c1080">40</td><td class="b c1440">25</td><td class="b c4k">20</td></tr>
+<tr class="t3"><td>GTX 1660 Super</td><td class="ctier"><span class="chip">Playable</span></td><td class="w c1080">45</td><td class="w c1440">35</td><td class="b c4k">20</td></tr>
+<tr class="t3"><td>RX 6600</td><td class="ctier"><span class="chip">Playable</span></td><td class="w c1080">50</td><td class="w c1440">35</td><td class="b c4k">25</td></tr>
+<tr class="t3"><td>RTX 2070</td><td class="ctier"><span class="chip">Playable</span></td><td class="w c1080">55</td><td class="w c1440">40</td><td class="b c4k">25</td></tr>
+<tr class="t3"><td>RTX 3060</td><td class="ctier"><span class="chip">Playable</span></td><td class="w c1080">55</td><td class="w c1440">40</td><td class="b c4k">25</td></tr>
+<tr class="t2"><td>RTX 3060 Ti</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">65</td><td class="w c1440">45</td><td class="w c4k">30</td></tr>
+<tr class="t2"><td>RX 6700 XT</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="w c1440">50</td><td class="w c4k">35</td></tr>
+<tr class="t2"><td>RTX 4060</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">65</td><td class="w c1440">45</td><td class="w c4k">30</td></tr>
+<tr class="t2"><td>RTX 5060</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">65</td><td class="w c1440">50</td><td class="w c4k">30</td></tr>
+<tr class="t2"><td>RTX 3070</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="w c1440">50</td><td class="w c4k">35</td></tr>
+<tr class="t2"><td>RX 9060 XT</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">65</td><td class="w c1440">50</td><td class="w c4k">30</td></tr>
+<tr class="t2"><td>RX 7800 XT</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">60</td><td class="w c4k">40</td></tr>
+<tr class="t2"><td>RTX 4070</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">60</td><td class="w c4k">40</td></tr>
+<tr class="t2"><td>RTX 5070</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">65</td><td class="w c4k">45</td></tr>
+<tr class="t2"><td>RX 9070 XT</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">70</td><td class="w c4k">50</td></tr>
+<tr class="t2"><td>RTX 4080</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">70</td><td class="w c4k">50</td></tr>
+<tr class="t2"><td>RTX 5080</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">70</td><td class="g c4k">60</td></tr>
+<tr class="t2"><td>RTX 4090</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">70</td><td class="g c4k">65</td></tr>
+<tr class="t2"><td>RTX 5090</td><td class="ctier"><span class="chip">Smooth</span></td><td class="g c1080">70</td><td class="g c1440">70</td><td class="g c4k">70</td></tr>
 </tbody></table>
 <h2>How much your CPU matters</h2>
 <p class="dim">The most FPS each CPU can feed in Cyberpunk 2077 with a fast graphics card (1080p, High). If this is lower than your GPU's number above, the CPU is your limit.</p>
@@ -75,5 +100,11 @@ table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;
 </main>
 <footer>Estimates, not benchmarks — see <a href="/how-it-works/">how we estimate</a>. Data last checked Dec 2026.<br>PCBuddy is free and runs entirely in your browser.</footer>
 </div>
+<script>
+(function(){var b=document.getElementById("themebtn");function s(t){document.documentElement.setAttribute("data-theme",t);b.textContent=t==="light"?"Dark mode":"Light mode";}
+s(document.documentElement.getAttribute("data-theme")==="light"?"light":"dark");
+b.addEventListener("click",function(){var t=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";s(t);try{localStorage.setItem("pcb-theme",t)}catch(e){}});
+document.querySelectorAll(".resbar button").forEach(function(btn){btn.addEventListener("click",function(){var t=document.querySelector(".restbl");t.className="restbl show-"+btn.dataset.res;document.querySelectorAll(".resbar button").forEach(function(x){x.setAttribute("aria-pressed",x===btn?"true":"false")});});});})();
+</script>
 </body>
 </html>

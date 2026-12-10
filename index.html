@@ -9,6 +9,10 @@
 <meta property="og:title" content="PCBuddy">
 <meta property="og:description" content="Find out what your PC should upgrade next.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://pcbuddyy.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://pcbuddyy.netlify.app/">
 <link rel="canonical" href="https://pcbuddyy.netlify.app/">
 <meta name="google-site-verification" content="un5SkoeC2Qv9yzI7O43dzMEbInsilwgmwFtyLfP8EeE" />
@@ -16,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("pcb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
   :root{
     --bg:#0a0d0a;
@@ -232,6 +237,77 @@
   .opt-items{ margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--text-dim); line-height: 1.7; }
   .opt-items a{ color: var(--copper); text-decoration: none; margin-left: 6px; font-size: 12px; }
   .check-row{ display: flex; align-items: center; gap: 8px; font-size: 14px; color: #c7cbd4; margin-top: 12px; }
+  /* --- FPS bars --- */
+  .fps-scale, .fps-row{ display: grid; grid-template-columns: minmax(120px, 32%) 1fr 116px; gap: 12px; align-items: center; }
+  .fps-scale{ font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--text-dim); margin: 14px 0 2px; }
+  .fps-scale .ticks{ position: relative; height: 14px; }
+  .fps-scale .ticks span{ position: absolute; transform: translateX(-50%); }
+  .fps-group{ font-size: 11.5px; color: var(--copper); font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; margin: 18px 0 4px; }
+  .fps-row{ padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
+  .fps-row.hl .fps-name{ color: var(--copper-bright); font-weight: 600; }
+  .fps-track{ position: relative; height: 12px; background: var(--line-soft); }
+  .fps-track .mk{ position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--text-dim); opacity: 0.45; z-index: 2; }
+  .fps-bar, .fps-ghost{ position: absolute; left: 0; top: 0; bottom: 0; transition: width 0.6s cubic-bezier(.2,.8,.2,1), background-color 0.4s; }
+  .fps-ghost{ z-index: 1; background: repeating-linear-gradient(135deg, rgba(0,0,0,0.38) 0 3px, transparent 3px 7px); border-right: 2px solid var(--text); }
+  .fps-ghost[style*="width: 0"], .fps-ghost[style*="width:0"]{ border-right: none; }
+  .fps-num{ text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; }
+  .fps-num .was{ color: var(--text-dim); font-size: 11.5px; margin-right: 4px; }
+  @media (max-width: 560px){ #sticky-top{ display: none; } .sticky-inner{ margin: 0 8px; gap: 10px; } .fps-scale, .fps-row{ grid-template-columns: 1fr 100px; } .fps-track, .fps-scale .ticks{ grid-column: 1 / -1; grid-row: 2; } .fps-scale span.lbl{ display:none; } }
+  .preview-pick{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--line); font-size: 13.5px; }
+  .preview-pick select{ flex: 1; min-width: 220px; padding: 9px 12px; font-size: 14px; }
+  /* --- bottleneck picture --- */
+  .bn{ margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); }
+  .bn-title{ font-size: 13.5px; font-weight: 600; margin-bottom: 10px; }
+  .bn-row{ display: grid; grid-template-columns: 64px 1fr 110px; gap: 12px; align-items: center; margin: 7px 0; font-size: 13px; }
+  .bn-row .lbl{ font-family: 'IBM Plex Mono', monospace; color: var(--text-dim); }
+  .bn-row .val{ text-align: right; font-family: 'IBM Plex Mono', monospace; }
+  .bn-track{ height: 14px; background: var(--line-soft); position: relative; }
+  .bn-fill{ position: absolute; inset: 0 auto 0 0; width: 0; transition: width 0.8s cubic-bezier(.2,.8,.2,1); }
+  .bn-row.limit .lbl, .bn-row.limit .val{ color: var(--alert); font-weight: 600; }
+  .bn-note{ font-size: 12.5px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; }
+  /* --- tabs --- */
+  .tabs{ display: flex; gap: 4px; margin-top: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tab{ background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-dim); font: 600 14px 'IBM Plex Sans', sans-serif; padding: 11px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+  .tab:hover{ color: var(--text); }
+  .tab[aria-selected="true"]{ color: var(--copper-bright); border-bottom-color: var(--copper); }
+  .tab-panel > .section-block:first-child{ margin-top: 6px; border-top: none; padding-top: 14px; }
+  .tab-panel > .rail:first-child{ margin-top: 18px; }
+  /* --- sticky summary --- */
+  .sticky-sum{ position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; transform: translateY(-110%); transition: transform 0.25s ease; pointer-events: none; }
+  .sticky-sum.show{ transform: translateY(0); pointer-events: auto; }
+  .sticky-inner{ display: flex; align-items: center; gap: 14px; max-width: 900px; width: 100%; margin: 0 20px; padding: 9px 14px; background: var(--bg-panel); border: 1px solid var(--line); border-top: none; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-size: 13.5px; }
+  .sticky-score{ font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 16px; padding: 2px 8px; border: 1px solid currentColor; }
+  .sticky-parts{ flex: 1; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sticky-inner .mini-btn{ padding: 6px 11px; font-size: 12.5px; }
+  /* --- icons, buttons --- */
+  .sicon{ display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; }
+  .sicon svg{ width: 20px; height: 20px; }
+  .rail-item li .see-fps{ background: none; border: 1px solid var(--line); color: var(--text-dim); font: 500 11.5px 'IBM Plex Mono', monospace; padding: 3px 7px; cursor: pointer; }
+  .rail-item li .see-fps:hover{ color: var(--copper-bright); border-color: var(--copper); }
+  .opt-items{ list-style: none; padding-left: 0; }
+  .opt-items li{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 5px 0; }
+  .opt-items li .grow{ flex: 1; }
+  .opt-items a.buy{ margin-left: 0; display: inline-block; padding: 4px 10px; border: 1px solid var(--copper); color: var(--copper-bright); font-size: 12px; font-family: 'IBM Plex Mono', monospace; text-decoration: none; }
+  .opt-items a.buy:hover{ background: var(--copper); color: #0a0d0a; }
+  .meter-fill{ transition: width 0.7s cubic-bezier(.2,.8,.2,1); }
+  .plate-right{ display: flex; align-items: center; gap: 14px; }
+  .theme-btn{ background: none; border: 1px solid var(--line); color: var(--text-dim); font: 500 12px 'IBM Plex Mono', monospace; padding: 6px 10px; cursor: pointer; }
+  .theme-btn:hover{ color: var(--copper-bright); border-color: var(--copper); }
+  /* --- light mode --- */
+  html[data-theme="light"]{ --bg:#f2efe7; --bg-panel:#fcfbf7; --bg-panel2:#f5f2eb; --line:#d6d0c2; --line-soft:#e8e3d7; --copper:#a35d26; --copper-bright:#9a5218; --signal:#23784a; --alert:#b93a30; --warn:#946a12; --blue:#2c5fc4; --text:#1b201c; --text-dim:#5b645d; }
+  html[data-theme="light"] body{ background-image: radial-gradient(circle at 3px 3px, rgba(163,93,38,0.13) 1.4px, transparent 1.6px), linear-gradient(rgba(35,120,74,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(35,120,74,0.06) 1px, transparent 1px); background-size: 64px 64px; }
+  html[data-theme="light"] h1{ background: linear-gradient(90deg, #1f4a31, #96501b); -webkit-background-clip: text; background-clip: text; }
+  html[data-theme="light"] label, html[data-theme="light"] .check-row{ color: #2b322d; }
+  html[data-theme="light"] input[type="text"], html[data-theme="light"] select, html[data-theme="light"] .report-box textarea{ background: #fff; }
+  html[data-theme="light"] select{ color-scheme: light; }
+  html[data-theme="light"] option{ background: #fff; color: #1b201c; }
+  html[data-theme="light"] .autocomplete-list{ background: #fff; }
+  html[data-theme="light"] .ac-item:hover, html[data-theme="light"] .ac-item.active{ background: #f1ebde; }
+  html[data-theme="light"] .footer{ color: #6a6e66; }
+  html[data-theme="light"] .chassis{ box-shadow: 0 20px 50px rgba(70,55,30,0.12); }
+  html[data-theme="light"] button.analyze{ color: #fff; }
+  html[data-theme="light"] .sticky-inner{ box-shadow: 0 10px 30px rgba(70,55,30,0.15); }
+  html[data-theme="light"] .opt-items a.buy:hover{ color: #fff; }
   h2.panel-title{ font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 24px; margin: 0 0 6px; }
 </style>
 </head>
@@ -288,6 +364,14 @@
     <circle cx="340" cy="340" r="4" fill="currentColor"/>
   </svg>
 </div>
+<div class="sticky-sum" id="sticky-sum" aria-hidden="true">
+  <div class="sticky-inner">
+    <span class="sticky-score" id="sticky-score"></span>
+    <span class="sticky-parts" id="sticky-parts"></span>
+    <button type="button" class="mini-btn" id="sticky-top">Edit specs</button>
+    <button type="button" class="mini-btn" id="sticky-share">Copy link</button>
+  </div>
+</div>
 <div class="wrap">
   <div class="chassis-head">
     <div class="plate">
@@ -298,7 +382,10 @@
           <div class="brand-sub">Know what to upgrade before you spend a dollar</div>
         </div>
       </div>
-      <div class="plate-tag">BUILD ANALYSIS TOOL · REV 3</div>
+      <div class="plate-right">
+        <div class="plate-tag">BUILD ANALYSIS TOOL · REV 4</div>
+        <button type="button" class="theme-btn" id="theme-btn">Light mode</button>
+      </div>
     </div>
   </div>
   <main class="chassis" id="form-panel">
@@ -2584,31 +2671,33 @@ const USECASE_REQUIREMENTS = {
 };
 
 const GAMES = [
-  { name: "Fortnite", slug: "fortnite", gpuReq1080: 1.3, cpuReq: 1.7 },
-  { name: "Valorant", slug: "valorant", gpuReq1080: 1.0, cpuReq: 0.9 },
-  { name: "Counter-Strike 2", slug: "counter-strike-2", gpuReq1080: 1.0, cpuReq: 1.2 },
-  { name: "League of Legends", slug: "league-of-legends", gpuReq1080: 0.4, cpuReq: 0.8 },
-  { name: "Roblox", slug: "roblox", gpuReq1080: 0.6, cpuReq: 1.2 },
-  { name: "Minecraft", slug: "minecraft", gpuReq1080: 0.6, cpuReq: 1.5 },
-  { name: "Minecraft (with shaders)", slug: "minecraft-shaders", gpuReq1080: 2.5, cpuReq: 4.0 },
-  { name: "Rocket League", slug: "rocket-league", gpuReq1080: 1.2, cpuReq: 2.0 },
-  { name: "Overwatch 2", slug: "overwatch-2", gpuReq1080: 1.2, cpuReq: 1.5 },
-  { name: "Rainbow Six Siege", slug: "rainbow-six-siege", gpuReq1080: 1.0, cpuReq: 1.8 },
-  { name: "Apex Legends", slug: "apex-legends", gpuReq1080: 2.5, cpuReq: 3.5 },
-  { name: "PUBG: Battlegrounds", slug: "pubg", gpuReq1080: 1.6, cpuReq: 2.5 },
-  { name: "Marvel Rivals", slug: "marvel-rivals", gpuReq1080: 3.0, cpuReq: 3.0 },
-  { name: "GTA V", slug: "gta-v", gpuReq1080: 2.0, cpuReq: 3.0 },
-  { name: "Call of Duty: Warzone", slug: "warzone", gpuReq1080: 4.0, cpuReq: 5.0 },
-  { name: "Battlefield 6", slug: "battlefield-6", gpuReq1080: 2.9, cpuReq: 3.8 },
-  { name: "Arc Raiders", slug: "arc-raiders", gpuReq1080: 2.7, cpuReq: 3.0 },
-  { name: "Helldivers 2", slug: "helldivers-2", gpuReq1080: 3.2, cpuReq: 4.0 },
-  { name: "Elden Ring", slug: "elden-ring", gpuReq1080: 3.0, cpuReq: 3.5, cap: 60 },
-  { name: "Baldur's Gate 3", slug: "baldurs-gate-3", gpuReq1080: 2.6, cpuReq: 3.5 },
-  { name: "Red Dead Redemption 2", slug: "red-dead-redemption-2", gpuReq1080: 4.5, cpuReq: 4.0 },
-  { name: "Cyberpunk 2077", slug: "cyberpunk-2077", gpuReq1080: 4.0, cpuReq: 4.5 },
-  { name: "Monster Hunter Wilds", slug: "monster-hunter-wilds", gpuReq1080: 4.6, cpuReq: 4.5 },
-  { name: "Black Myth: Wukong", slug: "black-myth-wukong", gpuReq1080: 5.6, cpuReq: 5.0 }
+  { name: "Fortnite", slug: "fortnite", cat: "popular", gpuReq1080: 1.3, cpuReq: 1.7 },
+  { name: "Valorant", slug: "valorant", cat: "esports", gpuReq1080: 1.0, cpuReq: 0.9 },
+  { name: "Counter-Strike 2", slug: "counter-strike-2", cat: "esports", gpuReq1080: 1.0, cpuReq: 1.2 },
+  { name: "League of Legends", slug: "league-of-legends", cat: "esports", gpuReq1080: 0.4, cpuReq: 0.8 },
+  { name: "Roblox", slug: "roblox", cat: "popular", gpuReq1080: 0.6, cpuReq: 1.2 },
+  { name: "Minecraft", slug: "minecraft", cat: "popular", gpuReq1080: 0.6, cpuReq: 1.5 },
+  { name: "Minecraft (with shaders)", slug: "minecraft-shaders", cat: "popular", gpuReq1080: 2.5, cpuReq: 4.0 },
+  { name: "Rocket League", slug: "rocket-league", cat: "esports", gpuReq1080: 1.2, cpuReq: 2.0 },
+  { name: "Overwatch 2", slug: "overwatch-2", cat: "esports", gpuReq1080: 1.2, cpuReq: 1.5 },
+  { name: "Rainbow Six Siege", slug: "rainbow-six-siege", cat: "esports", gpuReq1080: 1.0, cpuReq: 1.8 },
+  { name: "Apex Legends", slug: "apex-legends", cat: "esports", gpuReq1080: 2.5, cpuReq: 3.5 },
+  { name: "PUBG: Battlegrounds", slug: "pubg", cat: "popular", gpuReq1080: 1.6, cpuReq: 2.5 },
+  { name: "Marvel Rivals", slug: "marvel-rivals", cat: "esports", gpuReq1080: 3.0, cpuReq: 3.0 },
+  { name: "GTA V", slug: "gta-v", cat: "popular", gpuReq1080: 2.0, cpuReq: 3.0 },
+  { name: "Call of Duty: Warzone", slug: "warzone", cat: "popular", gpuReq1080: 4.0, cpuReq: 5.0 },
+  { name: "Battlefield 6", slug: "battlefield-6", cat: "aaa", gpuReq1080: 2.9, cpuReq: 3.8 },
+  { name: "Arc Raiders", slug: "arc-raiders", cat: "popular", gpuReq1080: 2.7, cpuReq: 3.0 },
+  { name: "Helldivers 2", slug: "helldivers-2", cat: "aaa", gpuReq1080: 3.2, cpuReq: 4.0 },
+  { name: "Elden Ring", slug: "elden-ring", cat: "aaa", gpuReq1080: 3.0, cpuReq: 3.5, cap: 60 },
+  { name: "Baldur's Gate 3", slug: "baldurs-gate-3", cat: "aaa", gpuReq1080: 2.6, cpuReq: 3.5 },
+  { name: "Red Dead Redemption 2", slug: "red-dead-redemption-2", cat: "aaa", gpuReq1080: 4.5, cpuReq: 4.0 },
+  { name: "Cyberpunk 2077", slug: "cyberpunk-2077", cat: "aaa", gpuReq1080: 4.0, cpuReq: 4.5 },
+  { name: "Monster Hunter Wilds", slug: "monster-hunter-wilds", cat: "aaa", gpuReq1080: 4.6, cpuReq: 4.5 },
+  { name: "Black Myth: Wukong", slug: "black-myth-wukong", cat: "aaa", gpuReq1080: 5.6, cpuReq: 5.0 }
 ];
+
+const GAME_GROUPS = [["esports", "Esports & competitive"], ["popular", "Popular & casual"], ["aaa", "Demanding AAA"]];
 
 // How much harder each graphics preset is to run than "High".
 const SETTINGS = {
@@ -2842,7 +2931,8 @@ function suggestionItemHtml(s) {
   const link = s.link || shopLink(s.name);
   const rel = s.link ? "noopener noreferrer" : "noopener noreferrer sponsored";
   const gain = s.gain !== undefined && s.gain !== null && s.gain >= 1 ? `<span class="gain">≈ +${s.gain}% FPS</span>` : "";
-  return `<span>${esc(s.name)}</span>${s.price ? `<span class="price">(${esc(s.price)})</span>` : ""}${gain}<a class="shop-link" href="${link}" target="_blank" rel="${rel}">${s.used ? "Find used" : "View price"}</a>`;
+  const see = s.pickIndex !== undefined ? `<button type="button" class="see-fps" data-pick="${s.pickIndex}">See FPS →</button>` : "";
+  return `${partIcon(s.name, s.kind)}<span>${esc(s.name)}</span>${s.price ? `<span class="price">(${esc(s.price)})</span>` : ""}${gain}${see}<a class="shop-link" href="${link}" target="_blank" rel="${rel}">${s.used ? "Find used" : "View price"}</a>`;
 }
 
 // Known full-load power for common parts (AMD package power / GPU board power).
@@ -3041,6 +3131,22 @@ function fpsRaw(game, resKey, cpuTier, gpuTier, setKey) {
   return Math.max(Math.min(fpsGpu, fpsCpu, game.cap || 400), 5);
 }
 
+// What each part could deliver on its own, averaged over all games (geometric
+// mean). The weaker side is the bottleneck — and resolution/settings are
+// built in, since they only raise what the GPU has to do.
+function bottleneckInfo(cpuTier, gpuTier, resKey, setKey) {
+  const set = SETTINGS[setKey] || SETTINGS.high;
+  let lc = 0, lg = 0;
+  GAMES.forEach(g => {
+    const cap = g.cap || 400;
+    lc += Math.log(Math.min(60 * Math.pow(Math.max(cpuTier, 0.1) / (g.cpuReq * set.cpu), 0.8), cap));
+    lg += Math.log(Math.min(60 * Math.pow(Math.max(gpuTier, 0.1) / (g.gpuReq1080 * RES_SCALE[resKey] * set.gpu), 0.9), cap));
+  });
+  const cpuF = Math.round(Math.exp(lc / GAMES.length)), gpuF = Math.round(Math.exp(lg / GAMES.length));
+  const ratio = gpuF / cpuF;
+  return { cpuF, gpuF, limit: ratio > 1.35 ? "cpu" : ratio < 1 / 1.35 ? "gpu" : null };
+}
+
 function fpsForGame(game, resKey, cpuTier, gpuTier, setKey) {
   if (cpuTier === null || gpuTier === null) return null;
   return Math.round(fpsRaw(game, resKey, cpuTier, gpuTier, setKey || "high") / 5) * 5;
@@ -3151,6 +3257,8 @@ function analyzePC() {
   results.style.display = "none";
   results.innerHTML = "";
   loading.classList.add("show");
+  const sticky = document.getElementById("sticky-sum");
+  if (sticky) sticky.classList.remove("show");
 
   try {
     const inputs = {
@@ -3234,9 +3342,8 @@ function renderResults(inputs) {
     const diff = gpuTier - cpuTier;
     const resNow = RES_FROM_USECASE[usecase];
     // Higher resolutions lean on the GPU, so a weaker CPU matters less there.
-    const cpuBoundAt = { "1080p": 1.2, "1440p": 1.8, "4k": 3.5 }[resNow];
-    const gpuBoundAt = { "1080p": 2.0, "1440p": 1.7, "4k": 1.3 }[resNow];
-    if (diff > cpuBoundAt) {
+    const bn = bottleneckInfo(cpuTier, gpuTier, resNow, currentSettingsKey());
+    if (bn.limit === "cpu") {
       const cpuSuggestions = suggestUpgrades(cpuTier, CPU_UPGRADES);
       recs.push({
         text: `Your GPU (${gpuInput}) is noticeably stronger than your CPU (${cpuInput}). The CPU is likely holding back your GPU's performance at ${RES_LABELS[resNow]} — a CPU upgrade would give the biggest gains.`,
@@ -3253,7 +3360,7 @@ function renderResults(inputs) {
           });
         }
       }
-    } else if (diff < -gpuBoundAt) {
+    } else if (bn.limit === "gpu") {
       const gpuSuggestions = suggestUpgrades(gpuTier, GPU_UPGRADES);
       recs.push({
         text: `Your CPU (${cpuInput}) is noticeably stronger than your GPU (${gpuInput}). The GPU is your main bottleneck for gaming performance — a GPU upgrade would give the biggest gains.`,
@@ -3413,7 +3520,7 @@ function renderResults(inputs) {
   const meterHtml = subs.map(s => `
     <div class="meter-row">
       <div class="meter-label"><span>${s.label}</span><span>${s.val}</span></div>
-      <div class="meter-track"><div class="meter-fill" style="width:${s.val}%;background:${s.val >= 70 ? "var(--signal)" : s.val >= 45 ? "var(--warn)" : "var(--alert)"}"></div></div>
+      <div class="meter-track"><div class="meter-fill" data-w="${s.val}" style="width:0%;background:${s.val >= 70 ? "var(--signal)" : s.val >= 45 ? "var(--warn)" : "var(--alert)"}"></div></div>
     </div>`).join("");
 
   let topList = recs.filter(r => r.type === "priority").slice(0, 3);
@@ -3436,17 +3543,35 @@ function renderResults(inputs) {
       ? `<div class="top-fix" style="border-left-color:var(--signal);"><div class="top-fix-title" style="color:var(--signal);">Top things to fix</div><div class="item">${topEmpty}</div></div>`
       : `<div class="top-fix"><div class="top-fix-title">${topTitle}</div><div class="item">${topEmpty}</div></div>`;
 
+  // ---- Bottleneck picture ----
+  let bnHtml = "";
+  let bnData = null;
+  if (cpuTier !== null && gpuTier !== null && usecase !== "productivity") {
+    bnData = bottleneckInfo(cpuTier, gpuTier, RES_FROM_USECASE[usecase], currentSettingsKey());
+    const top = Math.max(bnData.cpuF, bnData.gpuF);
+    const row = (label, f, isLimit, color) => `<div class="bn-row${isLimit ? " limit" : ""}"><span class="lbl">${label}</span><div class="bn-track"><div class="bn-fill" data-w="${Math.round(f / top * 100)}" style="background:${color}"></div></div><span class="val">~${f} FPS</span></div>`;
+    const title = bnData.limit === "cpu" ? "Your CPU is the limit here" : bnData.limit === "gpu" ? "Your GPU is the limit here" : "Your CPU and GPU are well matched";
+    const note = bnData.limit === "cpu" ? `Your graphics card could push about ${bnData.gpuF} FPS on average, but your CPU can only feed it about ${bnData.cpuF}. A faster GPU alone won't help much — upgrade the CPU first.`
+      : bnData.limit === "gpu" ? `Your CPU could feed about ${bnData.cpuF} FPS on average, but your graphics card tops out around ${bnData.gpuF}. A GPU upgrade gives the biggest jump.`
+      : `Neither part is holding the other back much at ${RES_LABELS[RES_FROM_USECASE[usecase]]}. Upgrading either one helps, but you'd get the most from upgrading both over time.`;
+    bnHtml = `<div class="bn"><div class="bn-title">${title}</div>
+      ${row("CPU", bnData.cpuF, bnData.limit === "cpu", "var(--copper)")}
+      ${row("GPU", bnData.gpuF, bnData.limit === "gpu", "var(--signal)")}
+      <div class="bn-note">${note} Averages across ${GAMES.length} games at ${RES_LABELS[RES_FROM_USECASE[usecase]]}, ${SETTINGS[currentSettingsKey()].label} settings.</div></div>`;
+  }
+
   const scoreBlock = document.createElement("div");
   scoreBlock.innerHTML = `
     <div class="gauge-block">
-      <div class="gauge-ring" style="--score:${score}; --gauge-color:${scoreColor};">
+      <div class="gauge-ring" style="--score:0; --gauge-color:${scoreColor};" data-score="${score}">
         <div class="gauge-center">
-          <div class="gauge-num">${score}<span>/100</span></div>
+          <div class="gauge-num"><b class="gauge-val">0</b><span>/100</span></div>
           <div class="gauge-tag" style="color:${scoreColor}">${scoreLabel}</div>
         </div>
       </div>
       <div class="meters">${meterHtml}</div>
     </div>
+    ${bnHtml}
     ${topHtml}
     <div class="share-row">
       <button type="button" class="mini-btn" id="share-btn">Copy link to this result</button>
@@ -3471,6 +3596,7 @@ function renderResults(inputs) {
   const resKeyAll = RES_FROM_USECASE[usecase];
   const setKey = currentSettingsKey();
   const shownPicks = new Set();
+  const previewPicks = [];
   recs.forEach(r => {
     if (!r.suggestions || !r.suggestions.length) return;
     // Don't repeat the exact same parts the previous tip already listed.
@@ -3482,6 +3608,12 @@ function renderResults(inputs) {
     const alt = usedAlternative(firstGpu);
     if (alt && !r.suggestions.some(x => x.name === alt.name)) r.suggestions.push(alt);
     decorateSuggestions(r.suggestions, cpuTier, gpuTier, resKeyAll, setKey);
+    r.suggestions.forEach(x => {
+      if (x.kind !== "cpu" && x.kind !== "gpu") return;
+      let i = previewPicks.findIndex(p => p.name === x.name);
+      if (i < 0) { previewPicks.push({ name: x.name, kind: x.kind, cpuT: x.kind === "cpu" ? Math.max(cpuTier, x.minTier) : cpuTier, gpuT: x.kind === "gpu" ? Math.max(gpuTier, x.minTier) : gpuTier, gain: x.gain }); i = previewPicks.length - 1; }
+      x.pickIndex = i;
+    });
   });
 
   // ---- Recommendation rail ----
@@ -3508,29 +3640,55 @@ function renderResults(inputs) {
   });
   results.appendChild(rail);
 
-  // ---- FPS table ----
+  // ---- FPS bars ----
   const resKey = RES_FROM_USECASE[usecase];
   const fpsBlock = document.createElement("div");
   fpsBlock.className = "section-block";
+  let previewUpgrade = null;
   if (cpuTier !== null && gpuTier !== null) {
-    const renderFpsRows = (setK) => {
-      const ordered = focusGame ? [focusGame, ...GAMES.filter(g => g !== focusGame)] : GAMES;
-      return ordered.map(g => {
-        const fps = fpsForGame(g, resKey, cpuTier, gpuTier, setK);
-        const color = fps >= 60 ? "var(--signal)" : fps >= 30 ? "var(--warn)" : "var(--alert)";
-        const capNote = g.cap && fps >= g.cap ? " (game cap)" : fps >= 400 ? "+" : "";
-        return `<tr class="${g === focusGame ? "hl" : ""}"><td>${esc(g.name)}</td><td class="fps" style="color:${color}">${fps}${capNote} FPS</td></tr>`;
-      }).join("");
-    };
+    const pos = f => Math.min(f, 240) / 240 * 100;
+    const colorFor = f => f >= 60 ? "var(--signal)" : f >= 30 ? "var(--warn)" : "var(--alert)";
+    const rowHtml = g => `<div class="fps-row${g === focusGame ? " hl" : ""}" data-slug="${g.slug}"><div class="fps-name">${esc(g.name)}</div><div class="fps-track"><i class="mk" style="left:25%"></i><i class="mk" style="left:60%"></i><div class="fps-ghost" style="width:0"></div><div class="fps-bar" style="width:0"></div></div><div class="fps-num"></div></div>`;
+    let rowsHtml = focusGame ? `<div class="fps-group">Your game</div>${rowHtml(focusGame)}` : "";
+    GAME_GROUPS.forEach(([cat, label]) => {
+      const list = GAMES.filter(g => g.cat === cat && g !== focusGame);
+      if (list.length) rowsHtml += `<div class="fps-group">${label}</div>` + list.map(rowHtml).join("");
+    });
     fpsBlock.innerHTML = `<div class="section-title">Estimated FPS at ${RES_LABELS[resKey]}</div>
-      <div class="grid2" style="margin:8px 0 4px;align-items:end;"><p class="sub small" style="margin:0;">Estimated from tier comparisons — real results vary with drivers, patches and upscaling.</p>
+      <div class="grid2" style="margin:8px 0 4px;align-items:end;"><p class="sub small" style="margin:0;">Estimated from tier comparisons — real results vary with drivers, patches and upscaling. Lines mark 60 and 144 FPS.</p>
       <div><label for="fps-set" style="font-size:13px;margin-bottom:6px;">Settings</label><select id="fps-set">${Object.entries(SETTINGS).map(([k, v]) => `<option value="${k}"${k === setKey ? " selected" : ""}>${v.label}</option>`).join("")}</select></div></div>
-      <table class="readout-table"><thead><tr><th>Game</th><th class="num">FPS</th></tr></thead><tbody>${renderFpsRows(setKey)}</tbody></table>`;
+      ${previewPicks.length ? `<div class="preview-pick"><label for="fps-preview" style="margin:0;">Preview an upgrade:</label><select id="fps-preview"><option value="">Your current PC</option>${previewPicks.map((p, i) => `<option value="${i}">${esc(p.name)}${p.gain ? ` (≈ +${p.gain}%)` : ""}</option>`).join("")}</select></div>` : ""}
+      <p class="sub small fps-legend" hidden style="margin-top:8px;">Hatched part of each bar = what you get today. The rest = the gain from the upgrade.</p>
+      <div class="fps-scale"><span class="lbl">Game</span><div class="ticks"><span style="left:0;transform:none">0</span><span style="left:25%">60</span><span style="left:60%">144</span><span style="left:100%;transform:translateX(-100%)">240+</span></div><span class="lbl" style="text-align:right">FPS</span></div>
+      <div class="fps-rows">${rowsHtml}</div>`;
+    const updateBars = () => {
+      const setK = fpsBlock.querySelector("#fps-set").value;
+      fpsBlock.querySelectorAll(".fps-row").forEach(row => {
+        const g = GAMES.find(x => x.slug === row.dataset.slug);
+        const before = fpsForGame(g, resKey, cpuTier, gpuTier, setK);
+        const after = previewUpgrade ? fpsForGame(g, resKey, previewUpgrade.cpuT, previewUpgrade.gpuT, setK) : before;
+        const capNote = g.cap && after >= g.cap ? "<small> cap</small>" : after >= 400 ? "+" : "";
+        row.querySelector(".fps-bar").style.width = pos(after) + "%";
+        row.querySelector(".fps-bar").style.backgroundColor = colorFor(after);
+        row.querySelector(".fps-ghost").style.width = previewUpgrade ? pos(before) + "%" : "0";
+        row.querySelector(".fps-num").innerHTML = (previewUpgrade && after !== before ? `<span class="was">${before}→</span>` : "") + `<b style="color:${colorFor(after)}">${after}</b>${capNote}`;
+      });
+    };
+    fpsBlock._updateBars = updateBars;
+    fpsBlock._setPreview = (i) => {
+      previewUpgrade = i === "" || i === null || i === undefined ? null : previewPicks[+i];
+      const sel = fpsBlock.querySelector("#fps-preview");
+      if (sel) sel.value = previewUpgrade ? String(i) : "";
+      fpsBlock.querySelector(".fps-legend").hidden = !previewUpgrade;
+      updateBars();
+    };
     fpsBlock.querySelector("#fps-set").addEventListener("change", (e) => {
       document.getElementById("settings").value = e.target.value;
-      fpsBlock.querySelector("tbody").innerHTML = renderFpsRows(e.target.value);
+      updateBars();
       history.replaceState(null, "", buildShareUrl());
     });
+    const prevSel = fpsBlock.querySelector("#fps-preview");
+    if (prevSel) prevSel.addEventListener("change", e => fpsBlock._setPreview(e.target.value));
   } else {
     fpsBlock.innerHTML = `<div class="section-title">Estimated FPS in popular games</div><p class="sub small">Enter both a CPU and GPU to see estimated FPS across popular games.</p>`;
   }
@@ -3575,7 +3733,7 @@ function renderResults(inputs) {
           ${o.tag ? `<div class="opt-tag">${o.tag}</div>` : ""}
           <div class="opt-head"><span>${esc(o.title)}</span><span class="gain" style="font-size:14px;">≈ +${o.gain}% FPS</span></div>
           <div class="opt-meta">≈ $${o.cost} total · ${esc(game.name)}: ${before} → ${after} FPS</div>
-          <ul class="opt-items">${o.items.map(it => `<li>${esc(it.name)} — ≈$${it.usd}${it.used ? " used" : ""}${it.link ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer${it.used ? "" : " sponsored"}">${it.used ? "find used" : "view price"}</a>` : ""}</li>`).join("")}</ul>
+          <ul class="opt-items">${o.items.map(it => `<li>${partIcon(it.name, it.kind)}<span class="grow">${esc(it.name)} — ≈$${it.usd}${it.used ? " used" : ""}</span>${it.link ? `<a class="buy" href="${it.link}" target="_blank" rel="noopener noreferrer${it.used ? "" : " sponsored"}">${it.used ? "Find used" : "View price"}</a>` : ""}</li>`).join("")}</ul>
         </div>`;
       });
       if (opts.some(o => o.items.some(it => it.used))) html += `<p class="sub small" style="margin-top:10px;">Buying used: check the seller's feedback, ask for a photo of it running, and prefer listings with returns. Prices are approximate.</p>`;
@@ -3695,6 +3853,31 @@ function renderResults(inputs) {
     out.innerHTML = html;
   });
 
+  // ---- Tabs ----
+  const panels = buildResultTabs(results, [
+    { id: "overview", label: "Overview", nodes: [scoreBlock, rail] },
+    { id: "fps", label: "FPS", nodes: [fpsBlock] },
+    { id: "upgrades", label: "Upgrades & budget", nodes: [budgetBlock, plannerBlock] },
+    { id: "value", label: "Build value", nodes: [bvBlock] }
+  ]);
+  let fpsAnimated = false;
+  panels.onShow = (id) => {
+    if (id === "fps" && fpsBlock._updateBars && !fpsAnimated) { fpsAnimated = true; requestAnimationFrame(() => fpsBlock._updateBars()); }
+  };
+  if (fpsBlock._updateBars) {
+    rail.addEventListener("click", (e) => {
+      const btn = e.target.closest(".see-fps");
+      if (!btn) return;
+      panels.show("fps");
+      fpsAnimated = true;
+      requestAnimationFrame(() => fpsBlock._setPreview(btn.dataset.pick));
+    });
+  }
+  if (focusGame && fpsBlock._updateBars) panels.show("fps");
+
+  animateScore(scoreBlock, score);
+  setupStickySummary(scoreBlock, score, scoreColor, cpuInput, gpuInput);
+
   // Scroll so the score is actually visible — otherwise the page can sit
   // in the same spot after clicking Analyze and it's easy to miss that
   // anything happened.
@@ -3710,7 +3893,7 @@ function budgetOptions(st, budget) {
   const cpuCands = CPU_UPGRADES.filter(c => c.minTier >= cpuTier + 0.4);
   const ramGb = ram >= 32 ? 32 : 16;
   function cpuItems(c) {
-    const items = [{ name: c.name, usd: c.usd, link: shopLink(c.name) }];
+    const items = [{ name: c.name, usd: c.usd, kind: "cpu", link: shopLink(c.name) }];
     if (c.socket !== cpuSocket) {
       items.push({ name: BOARD_LABEL[c.socket], usd: BOARD_USD[c.socket], link: shopLink(BOARD_LABEL[c.socket]) });
       const need = RAM_TYPE[c.socket], have = cpuSocket ? RAM_TYPE[cpuSocket] : null;
@@ -3719,7 +3902,7 @@ function budgetOptions(st, budget) {
     if (!c.cooler && cooling === "stock") items.push({ name: "Tower air cooler (this CPU has none in the box)", usd: COOLER_USD, link: shopLink("tower CPU air cooler") });
     return items;
   }
-  const gpuItem = g => ({ name: g.used ? `Used ${g.name}` : g.name, usd: g.usd, used: !!g.used, link: g.used ? ebayLink(g.name) : shopLink(g.name) });
+  const gpuItem = g => ({ name: g.used ? `Used ${g.name}` : g.name, kind: "gpu", usd: g.usd, used: !!g.used, link: g.used ? ebayLink(g.name) : shopLink(g.name) });
   const opts = [];
   function add(title, items, cpuT, gpuT, cpuName, gpuName) {
     const sf = psuShortfall(cpuT, gpuT, psu, cpuName, gpuName);
@@ -3903,7 +4086,142 @@ function compareBuilds() {
     <p class="sub small" style="margin-top:10px;">Estimated FPS. Real results vary with drivers, game patches and upscaling.</p>`;
 }
 
+
+// ================= Visual helpers =================
+function partIcon(name, kind) {
+  const n = String(name).toUpperCase();
+  const k = kind || (/POWER SUPPLY|\bPSU\b|W 80\+/.test(n) ? "psu" : /SSD|NVME/.test(n) ? "ssd" : /COOLER|AIO/.test(n) ? "fan" : /MOTHERBOARD/.test(n) ? "mobo" : /\bRAM\b|DDR/.test(n) ? "ram" : "");
+  const c = "#cf8a4f";
+  let svg = "";
+  if (k === "cpu") svg = chipIcon(detectBrand(name, "cpu").color);
+  else if (k === "gpu") svg = gpuIcon(detectBrand(name.replace(/^Used /, ""), "gpu").color);
+  else if (k === "mobo") svg = moboIcon(c);
+  else if (k === "ram") svg = `<svg viewBox="0 0 30 30" fill="none"><rect x="4" y="9" width="22" height="11" stroke="${c}" stroke-width="1.6"/><g fill="${c}" opacity=".55"><rect x="7" y="12" width="3" height="5"/><rect x="12" y="12" width="3" height="5"/><rect x="17" y="12" width="3" height="5"/></g><g stroke="${c}" stroke-width="1.3"><line x1="8" y1="20" x2="8" y2="23"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="16" y1="20" x2="16" y2="23"/><line x1="20" y1="20" x2="20" y2="23"/></g></svg>`;
+  else if (k === "psu") svg = `<svg viewBox="0 0 30 30" fill="none"><rect x="4" y="7" width="22" height="16" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="15" r="5" stroke="${c}" stroke-width="1.3"/><path d="M21 11 l-2 4 h3 l-2 4" stroke="${c}" stroke-width="1.4"/></svg>`;
+  else if (k === "ssd") svg = `<svg viewBox="0 0 30 30" fill="none"><rect x="3" y="11" width="24" height="8" stroke="${c}" stroke-width="1.6"/><rect x="7" y="13" width="7" height="4" fill="${c}" opacity=".55"/><circle cx="23" cy="15" r="1.4" fill="${c}"/></svg>`;
+  else if (k === "fan") svg = `<svg viewBox="0 0 30 30" fill="none"><rect x="4" y="4" width="22" height="22" stroke="${c}" stroke-width="1.6"/><circle cx="15" cy="15" r="7.5" stroke="${c}" stroke-width="1.2"/><path d="M15 15 C15 10 18 9 19 10 M15 15 C20 15 21 18 20 19 M15 15 C15 20 12 21 11 20 M15 15 C10 15 9 12 10 11" stroke="${c}" stroke-width="1.2"/></svg>`;
+  return svg ? `<span class="sicon" aria-hidden="true">${svg}</span>` : "";
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function animateScore(block, score) {
+  const ring = block.querySelector(".gauge-ring");
+  const val = block.querySelector(".gauge-val");
+  const fills = [...block.querySelectorAll(".meter-fill, .bn-fill")];
+  if (prefersReducedMotion()) {
+    ring.style.setProperty("--score", score); val.textContent = score;
+    fills.forEach(f => { f.style.width = f.dataset.w + "%"; });
+    return;
+  }
+  const start = performance.now(), dur = 900;
+  const tick = (now) => {
+    const t = Math.min((now - start) / dur, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(score * e);
+    ring.style.setProperty("--score", v); val.textContent = v;
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  fills.forEach((f, i) => { f.style.transitionDelay = (150 + i * 90) + "ms"; });
+  requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(f => { f.style.width = f.dataset.w + "%"; })));
+}
+
+function buildResultTabs(results, defs) {
+  const bar = document.createElement("div");
+  bar.className = "tabs"; bar.setAttribute("role", "tablist");
+  const api = { onShow: null };
+  const panelEls = {};
+  defs.forEach((d, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "tab"; btn.id = "tab-" + d.id;
+    btn.setAttribute("role", "tab"); btn.setAttribute("aria-controls", "panel-" + d.id);
+    btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    btn.textContent = d.label;
+    btn.addEventListener("click", () => { api.show(d.id); });
+    bar.appendChild(btn);
+    const panel = document.createElement("div");
+    panel.className = "tab-panel"; panel.id = "panel-" + d.id;
+    panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", btn.id);
+    panel.hidden = i !== 0;
+    d.nodes.forEach(n => n && panel.appendChild(n));
+    panelEls[d.id] = panel;
+  });
+  // Overview's score sits above the tab bar so it's always the first thing seen.
+  const first = defs[0].nodes[0];
+  results.appendChild(first);
+  results.appendChild(bar);
+  defs.forEach(d => results.appendChild(panelEls[d.id]));
+  api.show = (id) => {
+    defs.forEach(d => {
+      panelEls[d.id].hidden = d.id !== id;
+      document.getElementById("tab-" + d.id).setAttribute("aria-selected", d.id === id ? "true" : "false");
+    });
+    const r = bar.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - 70, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    if (api.onShow) api.onShow(id);
+  };
+  bar.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const tabs = [...bar.querySelectorAll(".tab")];
+    const cur = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
+    const next = (cur + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus(); tabs[next].click();
+  });
+  return api;
+}
+
+let stickyObserver = null;
+function setupStickySummary(scoreBlock, score, color, cpu, gpu) {
+  const bar = document.getElementById("sticky-sum");
+  const sc = document.getElementById("sticky-score");
+  sc.textContent = score; sc.style.color = color;
+  document.getElementById("sticky-parts").textContent = [cpu, gpu].filter(Boolean).join(" · ");
+  if (stickyObserver) stickyObserver.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  const gauge = scoreBlock.querySelector(".gauge-block");
+  stickyObserver = new IntersectionObserver(([entry]) => {
+    const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    bar.classList.toggle("show", past);
+    bar.setAttribute("aria-hidden", past ? "false" : "true");
+  });
+  stickyObserver.observe(gauge);
+}
+
+function setupStickyButtons() {
+  document.getElementById("sticky-top").addEventListener("click", () => {
+    document.getElementById("form-panel").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  });
+  document.getElementById("sticky-share").addEventListener("click", (e) => {
+    const url = buildShareUrl();
+    const btn = e.currentTarget;
+    const done = () => { btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = "Copy link"; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done).catch(() => { document.getElementById("share-btn").click(); });
+    else document.getElementById("share-btn").click();
+  });
+}
+
+function setupThemeToggle() {
+  const btn = document.getElementById("theme-btn");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (t) => {
+    document.documentElement.setAttribute("data-theme", t);
+    btn.textContent = t === "light" ? "Dark mode" : "Light mode";
+    if (meta) meta.setAttribute("content", t === "light" ? "#f2efe7" : "#0a0d0a");
+  };
+  apply(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  btn.addEventListener("click", () => {
+    const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    apply(t);
+    try { localStorage.setItem("pcb-theme", t); } catch (e) {}
+  });
+}
+
 // ================= Init =================
+setupStickyButtons();
+setupThemeToggle();
 setupAutocomplete("cmpa-cpu", "cmpa-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
 setupAutocomplete("cmpa-gpu", "cmpa-gpu-ac", GPU_LIST, "gpu", getGpuTier, "none");
 setupAutocomplete("cmpb-cpu", "cmpb-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
