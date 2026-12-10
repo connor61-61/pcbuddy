@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://pcbuddyy.netlify.app/sitemap.xml
