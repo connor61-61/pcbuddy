@@ -267,7 +267,7 @@
   .bn-row.limit .lbl, .bn-row.limit .val{ color: var(--alert); font-weight: 600; }
   .bn-note{ font-size: 12.5px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; }
   /* --- tabs --- */
-  .tabs{ display: flex; gap: 4px; margin-top: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tabs{ display: flex; gap: 4px; margin-top: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .tab{ background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-dim); font: 600 14px 'IBM Plex Sans', sans-serif; padding: 11px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
   .tab:hover{ color: var(--text); }
   .tab[aria-selected="true"]{ color: var(--copper-bright); border-bottom-color: var(--copper); }
@@ -309,6 +309,52 @@
   html[data-theme="light"] button.analyze{ color: #fff; }
   html[data-theme="light"] .sticky-inner{ box-shadow: 0 10px 30px rgba(70,55,30,0.15); }
   html[data-theme="light"] .opt-items a.buy:hover{ color: #fff; }
+  /* --- two-column app layout --- */
+  .wrap{ max-width: 1420px; }
+  .layout{ display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+  .results-panel{ min-height: 300px; }
+  .layout > *{ min-width: 0; }
+  .grid3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 760px){ .grid3{ grid-template-columns: 1fr; } }
+  .budget-actions{ display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 14px; }
+  .budget-actions .check-row{ margin-top: 0; }
+  .budget-actions button.analyze{ margin-top: 0; width: auto; padding: 12px 30px; }
+  .results-panel .tabs{ margin-top: 0; }
+  .tab-panel{ padding-top: 6px; }
+  .empty-tab{ padding: 40px 10px; text-align: center; color: var(--text-dim); font-size: 14.5px; }
+  .welcome h2{ font-family: 'Archivo', sans-serif; font-size: 24px; margin: 18px 0 6px; }
+  .welcome-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 20px; }
+  .welcome-card{ border: 1px solid var(--line); padding: 16px; background: rgba(255,255,255,0.012); }
+  .welcome-card .wc-icon{ width: 30px; height: 30px; margin-bottom: 8px; }
+  .welcome-card .wc-icon svg{ width: 30px; height: 30px; }
+  .welcome-card b{ display: block; font-size: 15px; margin-bottom: 4px; }
+  .welcome-card p{ margin: 0; font-size: 13.5px; color: var(--text-dim); line-height: 1.55; }
+  .chips{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chips a{ border: 1px solid var(--line); padding: 6px 11px; font-size: 13px; color: var(--text); text-decoration: none; }
+  .chips a:hover{ border-color: var(--copper); color: var(--copper-bright); }
+  @media (min-width: 1100px){
+    body{ padding: 28px 28px 48px; }
+    .layout{ grid-template-columns: minmax(380px, 440px) 1fr; }
+    #form-panel{ position: sticky; top: 16px; max-height: calc(100vh - 132px); overflow-y: auto; padding: 28px 28px 30px; margin-bottom: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    #form-panel h1{ font-size: 25px; max-width: none; }
+    #form-panel p.sub{ font-size: 14px; }
+    #form-panel .rail-label{ margin: 22px 0 12px; }
+    #form-panel .grid2{ gap: 14px; }
+    #form-panel .grid2 + .grid2{ margin-top: 14px; }
+    #form-panel .grid2.stack{ grid-template-columns: 1fr; }
+    #form-panel input[type="text"], #form-panel select{ padding: 11px 13px; font-size: 14.5px; }
+    #form-panel label{ font-size: 13.5px; margin-bottom: 6px; }
+    #form-panel button.analyze{ margin-top: 22px; padding: 14px; position: sticky; bottom: 0; z-index: 3; box-shadow: 0 -18px 22px var(--bg-panel2); }
+  }
+  @media (min-width: 1350px){
+    .score-block{ display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 24px; align-items: center; }
+    .score-block > *{ grid-column: 1 / -1; }
+    .score-block > .gauge-block{ grid-column: 1; }
+    .score-block > .bn{ grid-column: 2; margin-top: 0; }
+    .results-panel{ min-height: calc(100vh - 140px); padding: 26px 34px 34px; margin-bottom: 0; }
+    .chassis-head{ margin-bottom: 16px; }
+    .sticky-sum{ display: none; }
+  }
   h2.panel-title{ font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 24px; margin: 0 0 6px; }
 </style>
 </head>
@@ -389,6 +435,7 @@
       </div>
     </div>
   </div>
+  <div class="layout">
   <main class="chassis" id="form-panel">
     <div class="screws"><span></span><span></span><span></span><span></span></div>
     <h1>What should your PC upgrade next?</h1>
@@ -402,7 +449,7 @@
       <p><strong>Mac:</strong> Click the Apple menu → <strong>About This Mac</strong> to see your chip and memory. Most Macs use integrated graphics, so there's usually no separate GPU to enter.</p>
     </details>
     <div class="rail-label"><span class="dot"></span><span>Core components</span></div>
-    <div class="grid2">
+    <div class="grid2 stack">
       <div>
         <label for="cpu">CPU</label>
         <div class="field">
@@ -422,7 +469,7 @@
         <div class="hint-row"><button type="button" class="link-btn" id="detect-gpu">Detect my GPU automatically</button><span id="detect-status"></span></div>
       </div>
     </div>
-    <div class="grid2">
+    <div class="grid2 stack">
       <div>
         <label for="ram">RAM</label>
         <select id="ram">
@@ -510,12 +557,38 @@
       </div>
     </div>
     <button class="analyze" onclick="analyzePC()">Analyze my PC</button>
-    <div id="loading"><div class="spinner"></div><span>Analyzing your setup…</span></div>
-    <div id="results"></div>
   </main>
-  <section class="chassis" id="compare-panel">
+  <section class="chassis results-panel" id="results-panel">
     <div class="screws"><span></span><span></span><span></span><span></span></div>
-    <h2 class="panel-title">Compare two builds</h2>
+    <div class="tabs" role="tablist" id="result-tabs">
+      <button type="button" class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+      <button type="button" class="tab" role="tab" id="tab-fps" aria-controls="panel-fps" aria-selected="false">FPS</button>
+      <button type="button" class="tab" role="tab" id="tab-upgrades" aria-controls="panel-upgrades" aria-selected="false">Upgrades &amp; budget</button>
+      <button type="button" class="tab" role="tab" id="tab-value" aria-controls="panel-value" aria-selected="false">Build value</button>
+      <button type="button" class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false">Compare builds</button>
+    </div>
+    <div id="loading"><div class="spinner"></div><span>Analyzing your setup…</span></div>
+    <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+      <div class="welcome" id="welcome">
+        <h2>Your results will show up here</h2>
+        <p class="sub">Enter your CPU and GPU on the left and hit <strong>Analyze my PC</strong>. No sign-up, nothing to install.</p>
+        <button type="button" class="mini-btn" id="try-example" style="margin-top:12px;">Try an example PC (i5-4690 + RTX 2070)</button>
+        <div class="welcome-grid">
+          <div class="welcome-card"><div class="wc-icon" data-icon="cpu"></div><b>Health score &amp; bottleneck</b><p>See which part is holding your PC back, and by how much.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="gpu"></div><b>FPS in 24 games</b><p>Estimates at your resolution and settings — Fortnite to Cyberpunk.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="psu"></div><b>Best upgrade for your budget</b><p>Real parts ranked by FPS per dollar, including used cards.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="mobo"></div><b>Compare two builds</b><p>Torn between two setups? <button type="button" class="link-btn" id="goto-compare">Compare them side by side</button>.</p></div>
+        </div>
+        <div class="rail-label"><span class="dot"></span><span>Can my PC run…?</span></div>
+        <div class="chips" id="game-chips"></div>
+      </div>
+      <div id="results"></div>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-fps" aria-labelledby="tab-fps" hidden></div>
+    <div class="tab-panel" role="tabpanel" id="panel-upgrades" aria-labelledby="tab-upgrades" hidden></div>
+    <div class="tab-panel" role="tabpanel" id="panel-value" aria-labelledby="tab-value" hidden></div>
+    <div class="tab-panel" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+    <h2 class="panel-title" style="margin-top:18px;">Compare two builds</h2>
     <p class="sub">Deciding between two setups? See estimated FPS side by side.</p>
     <div class="rail-label"><span class="dot"></span><span>Build A</span></div>
     <div class="grid2">
@@ -533,7 +606,9 @@
     </div>
     <button class="analyze" id="cmp-btn" type="button">Compare builds</button>
     <div id="cmp-out"></div>
+    </div>
   </section>
+  </div>
   <div class="footer">
     PCBuddy gives estimates based on typical performance and pricing data, not live benchmarks — treat results as a general guide. <a href="/how-it-works/">How we estimate</a> · <a href="/games/">Can my PC run…? game guides</a><br>
     Performance data and prices last checked December 2026. Prices move a lot right now — always check the live price.<br>
@@ -3296,6 +3371,10 @@ function analyzePC() {
   const results = document.getElementById("results");
   results.style.display = "none";
   results.innerHTML = "";
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.hidden = true;
+  resetResultPanels();
+  showTab("overview");
   loading.classList.add("show");
   const sticky = document.getElementById("sticky-sum");
   if (sticky) sticky.classList.remove("show");
@@ -3604,6 +3683,7 @@ function renderResults(inputs) {
   }
 
   const scoreBlock = document.createElement("div");
+  scoreBlock.className = "score-block";
   scoreBlock.innerHTML = `
     <div class="gauge-block">
       <div class="gauge-ring" style="--score:0; --gauge-color:${scoreColor};" data-score="${score}">
@@ -3743,7 +3823,7 @@ function renderResults(inputs) {
   budgetBlock.innerHTML = `
     <div class="section-title">What's the best upgrade for my budget?</div>
     <p class="sub small">Ranks real parts by how much FPS they add at your resolution and settings — including any new motherboard, RAM, cooler or power supply the upgrade would force you to buy. Prices checked ${PRICES_CHECKED}; they change often.</p>
-    <div class="grid2" style="margin-top:14px;">
+    <div class="grid3" style="margin-top:14px;">
       <div><label for="budget-amt">Budget</label><select id="budget-amt">${[150, 250, 350, 500, 700, 1000, 1500, 2500].map(v => `<option value="${v}"${v === 500 ? " selected" : ""}>$${v}</option>`).join("")}<option value="none">No limit</option></select></div>
       <div><label for="budget-mode">Show</label><select id="budget-mode">
         <option value="any">Best picks overall</option>
@@ -3751,14 +3831,13 @@ function renderResults(inputs) {
         <option value="cpu">Best CPU upgrades</option>
         <option value="combo">CPU + GPU together</option>
       </select></div>
-    </div>
-    <div class="grid2" style="margin-top:20px;">
       <div><label for="budget-game">Show before/after for</label><select id="budget-game">${GAMES.map(g => `<option value="${esc(g.slug)}"${g === (focusGame || GAMES[0]) ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select></div>
     </div>
-      <div></div>
     </div>
-    <label class="check-row"><input type="checkbox" id="budget-used" checked> Include used graphics cards (often much better value right now)</label>
-    <button class="analyze" id="budget-btn" type="button" style="margin-top:18px;">Find my best upgrade</button>
+    <div class="budget-actions">
+      <label class="check-row"><input type="checkbox" id="budget-used" checked> Include used graphics cards (often much better value right now)</label>
+      <button class="analyze" id="budget-btn" type="button">Find my best upgrade</button>
+    </div>
     <div id="budget-out"></div>`;
   results.appendChild(budgetBlock);
   ["#budget-amt", "#budget-mode", "#budget-used", "#budget-game"].forEach(sel => budgetBlock.querySelector(sel).addEventListener("change", () => {
@@ -3929,6 +4008,7 @@ function renderResults(inputs) {
   let fpsAnimated = false;
   panels.onShow = (id) => {
     if (id === "fps" && fpsBlock._updateBars && !fpsAnimated) { fpsAnimated = true; requestAnimationFrame(() => fpsBlock._updateBars()); }
+    if (id === "upgrades" && !budgetBlock.querySelector("#budget-out").innerHTML) budgetBlock.querySelector("#budget-btn").click();
   };
   if (fpsBlock._updateBars) {
     rail.addEventListener("click", (e) => {
@@ -3948,7 +4028,9 @@ function renderResults(inputs) {
   // in the same spot after clicking Analyze and it's easy to miss that
   // anything happened.
   setTimeout(() => {
-    scoreBlock.scrollIntoView({ behavior: "smooth", block: "start" });
+    const rp = document.getElementById("results-panel");
+    const r = rp.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.4) rp.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   }, 60);
 }
 
@@ -4210,40 +4292,29 @@ function animateScore(block, score) {
   requestAnimationFrame(() => requestAnimationFrame(() => fills.forEach(f => { f.style.width = f.dataset.w + "%"; })));
 }
 
-function buildResultTabs(results, defs) {
-  const bar = document.createElement("div");
-  bar.className = "tabs"; bar.setAttribute("role", "tablist");
-  const api = { onShow: null };
-  const panelEls = {};
-  defs.forEach((d, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "tab"; btn.id = "tab-" + d.id;
-    btn.setAttribute("role", "tab"); btn.setAttribute("aria-controls", "panel-" + d.id);
-    btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
-    btn.textContent = d.label;
-    btn.addEventListener("click", () => { api.show(d.id); });
-    bar.appendChild(btn);
-    const panel = document.createElement("div");
-    panel.className = "tab-panel"; panel.id = "panel-" + d.id;
-    panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", btn.id);
-    panel.hidden = i !== 0;
-    d.nodes.forEach(n => n && panel.appendChild(n));
-    panelEls[d.id] = panel;
+const TAB_IDS = ["overview", "fps", "upgrades", "value", "compare"];
+let onTabShow = null;
+function showTab(id) {
+  TAB_IDS.forEach(t => {
+    document.getElementById("panel-" + t).hidden = t !== id;
+    document.getElementById("tab-" + t).setAttribute("aria-selected", t === id ? "true" : "false");
   });
-  // Overview's score sits above the tab bar so it's always the first thing seen.
-  const first = defs[0].nodes[0];
-  results.appendChild(first);
-  results.appendChild(bar);
-  defs.forEach(d => results.appendChild(panelEls[d.id]));
-  api.show = (id) => {
-    defs.forEach(d => {
-      panelEls[d.id].hidden = d.id !== id;
-      document.getElementById("tab-" + d.id).setAttribute("aria-selected", d.id === id ? "true" : "false");
-    });
-    const r = bar.getBoundingClientRect();
-    if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: window.scrollY + r.top - 70, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    if (api.onShow) api.onShow(id);
-  };
+  const bar = document.getElementById("result-tabs");
+  const r = bar.getBoundingClientRect();
+  if (r.top < 0 || r.top > window.innerHeight * 0.7) window.scrollTo({ top: window.scrollY + r.top - 64, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  if (onTabShow) onTabShow(id);
+}
+function emptyTab(id) {
+  const msg = { fps: "Analyze your PC to see estimated FPS in 24 games.", upgrades: "Analyze your PC to find the best upgrade for your budget.", value: "Analyze your PC to see what your parts are worth." }[id];
+  document.getElementById("panel-" + id).innerHTML = `<div class="empty-tab">${msg}</div>`;
+}
+function resetResultPanels() {
+  ["fps", "upgrades", "value"].forEach(emptyTab);
+  onTabShow = null;
+}
+function setupResultTabs() {
+  TAB_IDS.forEach(t => document.getElementById("tab-" + t).addEventListener("click", () => showTab(t)));
+  const bar = document.getElementById("result-tabs");
   bar.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const tabs = [...bar.querySelectorAll(".tab")];
@@ -4251,6 +4322,19 @@ function buildResultTabs(results, defs) {
     const next = (cur + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
     tabs[next].focus(); tabs[next].click();
   });
+  resetResultPanels();
+}
+function buildResultTabs(results, defs) {
+  // Overview content stays in #results; the rest moves into its tab.
+  defs.forEach(d => {
+    if (d.id === "overview") return;
+    const panel = document.getElementById("panel-" + d.id);
+    panel.innerHTML = "";
+    d.nodes.forEach(n => n && panel.appendChild(n));
+  });
+  const api = { show: showTab };
+  Object.defineProperty(api, "onShow", { set(fn) { onTabShow = fn; } });
+  showTab("overview");
   return api;
 }
 
@@ -4303,6 +4387,18 @@ function setupThemeToggle() {
 // ================= Init =================
 setupStickyButtons();
 setupThemeToggle();
+setupResultTabs();
+document.querySelectorAll(".wc-icon").forEach(el => { el.innerHTML = partIcon(el.dataset.icon === "cpu" ? "Intel" : el.dataset.icon === "gpu" ? "NVIDIA" : el.dataset.icon === "psu" ? "power supply" : "motherboard", el.dataset.icon === "cpu" || el.dataset.icon === "gpu" ? el.dataset.icon : ""); });
+document.getElementById("game-chips").innerHTML = GAMES.slice(0, 12).map(g => `<a href="/games/${g.slug}/">${esc(g.name)}</a>`).join("") + `<a href="/games/">All games →</a>`;
+document.getElementById("goto-compare").addEventListener("click", () => showTab("compare"));
+document.getElementById("try-example").addEventListener("click", () => {
+  document.getElementById("cpu").value = "Intel Core i5-4690";
+  document.getElementById("gpu").value = "RTX 2070";
+  document.getElementById("usecase").value = "1080p";
+  updatePreview("cpu", "Intel Core i5-4690", getCpuTier("Intel Core i5-4690"));
+  updatePreview("gpu", "RTX 2070", getGpuTier("RTX 2070"));
+  analyzePC();
+});
 setupAutocomplete("cmpa-cpu", "cmpa-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
 setupAutocomplete("cmpa-gpu", "cmpa-gpu-ac", GPU_LIST, "gpu", getGpuTier, "none");
 setupAutocomplete("cmpb-cpu", "cmpb-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
