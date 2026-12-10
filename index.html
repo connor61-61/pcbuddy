@@ -207,6 +207,29 @@
   .section-title{ font-family: 'Archivo', sans-serif; font-size: 15px; font-weight: 700; margin: 0 0 4px; }
   .footer { margin-top: 30px; padding: 0 8px; font-size: 12.5px; color: #6b7180; line-height: 1.75; text-align: center; }
   .footer a { color: var(--copper); text-decoration: none; }
+  .mini-btn{ background: transparent; border: 1px solid var(--line); color: var(--text); font: 500 13px 'IBM Plex Sans', sans-serif; padding: 8px 13px; cursor: pointer; }
+  .mini-btn:hover{ border-color: var(--copper); color: var(--copper-bright); }
+  .link-btn{ background: none; border: none; color: var(--copper); font: inherit; font-size: 12.5px; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .hint-row{ margin-top: 8px; font-size: 12.5px; color: var(--text-dim); display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; line-height: 1.5; }
+  .share-row{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; font-size: 13px; color: var(--text-dim); }
+  .share-row input{ flex: 1; min-width: 200px; padding: 8px 10px !important; font-size: 12.5px !important; }
+  .report-box{ margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); }
+  .report-box textarea{ width: 100%; min-height: 80px; padding: 10px 12px; background: rgba(255,255,255,0.015); color: var(--text); border: 1px solid var(--line); font: 14px 'IBM Plex Sans', sans-serif; resize: vertical; }
+  .report-box input[type="text"]{ margin-top: 10px; }
+  .gain{ font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--signal); white-space: nowrap; }
+  .game-banner{ margin-top: 16px; padding: 10px 14px; border-left: 2px solid var(--signal); background: rgba(127,209,160,0.06); font-size: 14px; }
+  .readout-table tr.hl td{ color: var(--copper-bright); }
+  .readout-table td.num, .readout-table th.num{ text-align: right; }
+  .readout-table td.win{ color: var(--signal); font-weight: 600; }
+  .opt-card{ padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .opt-card:last-child{ border-bottom: none; }
+  .opt-head{ display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
+  .opt-tag{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--copper); letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 4px; }
+  .opt-meta{ font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+  .opt-items{ margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--text-dim); line-height: 1.7; }
+  .opt-items a{ color: var(--copper); text-decoration: none; margin-left: 6px; font-size: 12px; }
+  .check-row{ display: flex; align-items: center; gap: 8px; font-size: 14px; color: #c7cbd4; margin-top: 12px; }
+  h2.panel-title{ font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 24px; margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -279,6 +302,7 @@
     <div class="screws"><span></span><span></span><span></span><span></span></div>
     <h1>What should your PC upgrade next?</h1>
     <p class="sub">Enter your full spec below and get a health score, FPS estimates, and specific upgrade suggestions.</p>
+    <div class="game-banner" id="game-banner" hidden></div>
     <details class="howcalc" style="margin: 16px 0 0;">
       <summary>Not sure what parts you have? Click here</summary>
       <p><strong>Windows:</strong> Press <code>Ctrl+Shift+Esc</code> to open Task Manager, then click the <strong>Performance</strong> tab. Click <strong>CPU</strong> on the left to see your processor name in the top-right corner, and click <strong>GPU</strong> to see your graphics card name. The <strong>Memory</strong> tab shows your installed RAM.</p>
@@ -295,6 +319,7 @@
           <div class="autocomplete-list" id="cpu-ac"></div>
         </div>
         <div class="preview" id="cpu-preview"></div>
+        <div class="hint-row" id="cpu-hint" hidden></div>
       </div>
       <div>
         <label for="gpu">GPU</label>
@@ -303,6 +328,7 @@
           <div class="autocomplete-list" id="gpu-ac"></div>
         </div>
         <div class="preview" id="gpu-preview"></div>
+        <div class="hint-row"><button type="button" class="link-btn" id="detect-gpu">Detect my GPU automatically</button><span id="detect-status"></span></div>
       </div>
     </div>
     <div class="grid2">
@@ -368,23 +394,63 @@
       </div>
     </div>
     <div class="rail-label"><span class="dot"></span><span>Usage</span></div>
-    <label for="usecase">What do you mainly use it for?</label>
-    <select id="usecase">
-      <option value="1080p">1080p gaming</option>
-      <option value="1440p" selected>1440p gaming</option>
-      <option value="4k">4K gaming</option>
-      <option value="streaming">Gaming + streaming/recording</option>
-      <option value="productivity">Everyday use / productivity</option>
-    </select>
+    <div class="grid2">
+      <div>
+        <label for="usecase">What do you mainly use it for?</label>
+        <select id="usecase">
+          <option value="1080p">1080p gaming</option>
+          <option value="1440p" selected>1440p gaming</option>
+          <option value="4k">4K gaming</option>
+          <option value="streaming">Gaming + streaming/recording</option>
+          <option value="productivity">Everyday use / productivity</option>
+        </select>
+      </div>
+      <div>
+        <label for="settings">Graphics settings you play on</label>
+        <select id="settings">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high" selected>High</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </div>
+    </div>
     <button class="analyze" onclick="analyzePC()">Analyze my PC</button>
     <div id="loading"><div class="spinner"></div><span>Analyzing your setup…</span></div>
     <div id="results"></div>
   </main>
+  <section class="chassis" id="compare-panel">
+    <div class="screws"><span></span><span></span><span></span><span></span></div>
+    <h2 class="panel-title">Compare two builds</h2>
+    <p class="sub">Deciding between two setups? See estimated FPS side by side.</p>
+    <div class="rail-label"><span class="dot"></span><span>Build A</span></div>
+    <div class="grid2">
+      <div><label for="cmpa-cpu">CPU</label><div class="field"><input type="text" id="cmpa-cpu" placeholder="e.g. Ryzen 5 5600" autocomplete="off"><div class="autocomplete-list" id="cmpa-cpu-ac"></div></div></div>
+      <div><label for="cmpa-gpu">GPU</label><div class="field"><input type="text" id="cmpa-gpu" placeholder="e.g. RTX 3060" autocomplete="off"><div class="autocomplete-list" id="cmpa-gpu-ac"></div></div></div>
+    </div>
+    <div class="rail-label"><span class="dot"></span><span>Build B</span></div>
+    <div class="grid2">
+      <div><label for="cmpb-cpu">CPU</label><div class="field"><input type="text" id="cmpb-cpu" placeholder="e.g. Ryzen 7 7800X3D" autocomplete="off"><div class="autocomplete-list" id="cmpb-cpu-ac"></div></div></div>
+      <div><label for="cmpb-gpu">GPU</label><div class="field"><input type="text" id="cmpb-gpu" placeholder="e.g. RTX 5070" autocomplete="off"><div class="autocomplete-list" id="cmpb-gpu-ac"></div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:20px;">
+      <div><label for="cmp-res">Resolution</label><select id="cmp-res"><option value="1080p">1080p</option><option value="1440p" selected>1440p</option><option value="4k">4K</option></select></div>
+      <div><label for="cmp-set">Graphics settings</label><select id="cmp-set"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option><option value="ultra">Ultra</option></select></div>
+    </div>
+    <button class="analyze" id="cmp-btn" type="button">Compare builds</button>
+    <div id="cmp-out"></div>
+  </section>
   <div class="footer">
-    PCBuddy gives estimates based on typical performance and pricing data, not live benchmarks — treat results as a general guide.<br>
+    PCBuddy gives estimates based on typical performance and pricing data, not live benchmarks — treat results as a general guide. <a href="/how-it-works/">How we estimate</a> · <a href="/games/">Can my PC run…? game guides</a><br>
+    Performance data and prices last checked December 2026. Prices move a lot right now — always check the live price.<br>
     Some links on this page are affiliate links; purchases made through them may earn PCBuddy a small commission at no extra cost to you.<br>
-    Nothing you enter is sent anywhere or stored — all analysis runs in your browser.
+    Everything runs in your browser — nothing you enter is stored or sent anywhere unless you choose to send us a report.
   </div>
+  <!-- Static copy of the report form so Netlify Forms can detect it at deploy time. -->
+  <form name="report" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="report">
+    <input name="bot-field"><input name="link"><textarea name="message"></textarea><input name="contact">
+  </form>
 </div>
 <script>
 // ================= Error reporting =================
@@ -2515,18 +2581,46 @@ const USECASE_REQUIREMENTS = {
 };
 
 const GAMES = [
-  { name: "Fortnite", gpuReq1080: 1.3, cpuReq: 1.7 },
-  { name: "Valorant", gpuReq1080: 1.0, cpuReq: 0.9 },
-  { name: "Rocket League", gpuReq1080: 1.2, cpuReq: 2.0 },
-  { name: "Minecraft (with shaders)", gpuReq1080: 2.5, cpuReq: 4.0 },
-  { name: "GTA V", gpuReq1080: 2.0, cpuReq: 3.0 },
-  { name: "Apex Legends", gpuReq1080: 2.5, cpuReq: 3.5 },
-  { name: "Call of Duty: Warzone", gpuReq1080: 4.0, cpuReq: 5.0 },
-  { name: "Elden Ring", gpuReq1080: 3.0, cpuReq: 3.5 },
-  { name: "Red Dead Redemption 2", gpuReq1080: 4.5, cpuReq: 4.0 },
-  { name: "Cyberpunk 2077", gpuReq1080: 4.0, cpuReq: 4.5 },
-  { name: "Black Myth: Wukong", gpuReq1080: 6.5, cpuReq: 5.0 }
+  { name: "Fortnite", slug: "fortnite", gpuReq1080: 1.3, cpuReq: 1.7 },
+  { name: "Valorant", slug: "valorant", gpuReq1080: 1.0, cpuReq: 0.9 },
+  { name: "Counter-Strike 2", slug: "counter-strike-2", gpuReq1080: 1.0, cpuReq: 1.2 },
+  { name: "League of Legends", slug: "league-of-legends", gpuReq1080: 0.4, cpuReq: 0.8 },
+  { name: "Roblox", slug: "roblox", gpuReq1080: 0.6, cpuReq: 1.2 },
+  { name: "Minecraft", slug: "minecraft", gpuReq1080: 0.6, cpuReq: 1.5 },
+  { name: "Minecraft (with shaders)", slug: "minecraft-shaders", gpuReq1080: 2.5, cpuReq: 4.0 },
+  { name: "Rocket League", slug: "rocket-league", gpuReq1080: 1.2, cpuReq: 2.0 },
+  { name: "Overwatch 2", slug: "overwatch-2", gpuReq1080: 1.2, cpuReq: 1.5 },
+  { name: "Rainbow Six Siege", slug: "rainbow-six-siege", gpuReq1080: 1.0, cpuReq: 1.8 },
+  { name: "Apex Legends", slug: "apex-legends", gpuReq1080: 2.5, cpuReq: 3.5 },
+  { name: "PUBG: Battlegrounds", slug: "pubg", gpuReq1080: 1.6, cpuReq: 2.5 },
+  { name: "Marvel Rivals", slug: "marvel-rivals", gpuReq1080: 3.0, cpuReq: 3.0 },
+  { name: "GTA V", slug: "gta-v", gpuReq1080: 2.0, cpuReq: 3.0 },
+  { name: "Call of Duty: Warzone", slug: "warzone", gpuReq1080: 4.0, cpuReq: 5.0 },
+  { name: "Battlefield 6", slug: "battlefield-6", gpuReq1080: 2.9, cpuReq: 3.8 },
+  { name: "Arc Raiders", slug: "arc-raiders", gpuReq1080: 2.7, cpuReq: 3.0 },
+  { name: "Helldivers 2", slug: "helldivers-2", gpuReq1080: 3.2, cpuReq: 4.0 },
+  { name: "Elden Ring", slug: "elden-ring", gpuReq1080: 3.0, cpuReq: 3.5, cap: 60 },
+  { name: "Baldur's Gate 3", slug: "baldurs-gate-3", gpuReq1080: 2.6, cpuReq: 3.5 },
+  { name: "Red Dead Redemption 2", slug: "red-dead-redemption-2", gpuReq1080: 4.5, cpuReq: 4.0 },
+  { name: "Cyberpunk 2077", slug: "cyberpunk-2077", gpuReq1080: 4.0, cpuReq: 4.5 },
+  { name: "Monster Hunter Wilds", slug: "monster-hunter-wilds", gpuReq1080: 4.6, cpuReq: 4.5 },
+  { name: "Black Myth: Wukong", slug: "black-myth-wukong", gpuReq1080: 5.6, cpuReq: 5.0 }
 ];
+
+// How much harder each graphics preset is to run than "High".
+const SETTINGS = {
+  low: { gpu: 0.5, cpu: 0.85, label: "Low" },
+  medium: { gpu: 0.72, cpu: 0.92, label: "Medium" },
+  high: { gpu: 1, cpu: 1, label: "High" },
+  ultra: { gpu: 1.3, cpu: 1.05, label: "Ultra" }
+};
+function currentSettingsKey() {
+  const el = document.getElementById("settings");
+  return el && SETTINGS[el.value] ? el.value : "high";
+}
+
+// Game picked from a "Can my PC run X?" page (?game=slug), if any.
+let focusGame = null;
 
 const RES_SCALE = { "1080p": 1, "1440p": 1.45, "4k": 2.3 };
 const RES_LABELS = { "1080p": "1080p", "1440p": "1440p", "4k": "4K" };
@@ -2535,31 +2629,59 @@ const RES_FROM_USECASE = { "1080p": "1080p", "1440p": "1440p", "4k": "4k", "stre
 const STORAGE_RATE = { hdd: 0.02, sata_ssd: 0.045, nvme_ssd: 0.06 };
 
 // Upgrade picks. minTier is filled in from GPU_TIERS / CPU_TIERS at load so a
-// suggestion is always genuinely faster than what the user has. Prices are not
-// hard-coded: GPU/RAM prices have been very volatile in 2026, so the "View price"
-// link shows the live price instead.
+// suggestion is always genuinely faster than what the user has.
+// Prices (USD) were checked in December 2026 and move a lot right now, so the
+// UI always shows them as approximate and links to the live price.
+//   New GPUs: Tom's Hardware GPU price index (Dec 3, 2026)
+//   CPUs, RAM: Tom's Hardware CPU / RAM price indexes (Oct 2026)
+//   Used GPUs: eBay sold medians via gpusold.com (Dec 9, 2026)
+const PRICES_CHECKED = "Dec 2026";
 const GPU_UPGRADES = [
-  { name: "NVIDIA RTX 5050" },
-  { name: "Intel Arc B580" },
-  { name: "NVIDIA RTX 5060" },
-  { name: "AMD RX 9060 XT 16GB" },
-  { name: "NVIDIA RTX 5060 Ti 16GB" },
-  { name: "NVIDIA RTX 5070" },
-  { name: "AMD RX 9070 XT" },
-  { name: "NVIDIA RTX 5070 Ti" },
-  { name: "NVIDIA RTX 5080" },
-  { name: "NVIDIA RTX 5090" }
+  { name: "NVIDIA RTX 5050", usd: 419 },
+  { name: "NVIDIA RTX 5060", usd: 449 },
+  { name: "NVIDIA RTX 5060 Ti 8GB", usd: 519 },
+  { name: "AMD RX 9060 XT 16GB", usd: 739 },
+  { name: "NVIDIA RTX 5070", usd: 799 },
+  { name: "AMD RX 9070", usd: 919 },
+  { name: "AMD RX 9070 XT", usd: 999 },
+  { name: "NVIDIA RTX 5070 Ti", usd: 1479 },
+  { name: "NVIDIA RTX 5080", usd: 2149 },
+  { name: "NVIDIA RTX 5090", usd: 6499 }
 ];
 
 const CPU_UPGRADES = [
-  { name: "Intel Core i5-12400F" },
-  { name: "AMD Ryzen 5 5600" },
-  { name: "Intel Core i5-14600K" },
-  { name: "AMD Ryzen 5 7600" },
-  { name: "Intel Core i7-14700K" },
-  { name: "AMD Ryzen 7 7800X3D" },
-  { name: "AMD Ryzen 7 9800X3D" }
+  { name: "AMD Ryzen 5 5600", usd: 157, cooler: true },
+  { name: "AMD Ryzen 5 9600X", usd: 174, cooler: false },
+  { name: "Intel Core i5-14600K", usd: 239, cooler: false },
+  { name: "Intel Core i7-14700K", usd: 379, cooler: false },
+  { name: "AMD Ryzen 7 7800X3D", usd: 389, cooler: false },
+  { name: "AMD Ryzen 7 9800X3D", usd: 444, cooler: false }
 ];
+
+// Good-value used cards (eBay sold medians). Older cards with poor value
+// for the money (e.g. RTX 3060 12GB at ~$353) are left out on purpose.
+const USED_GPUS = [
+  { name: "GTX 1660 Super", usd: 127 },
+  { name: "RX 6600", usd: 233 },
+  { name: "RTX 2070 Super", usd: 240 },
+  { name: "RX 6600 XT", usd: 258 },
+  { name: "RTX 3060 Ti", usd: 291 },
+  { name: "RTX 3070", usd: 324 },
+  { name: "RTX 2080 Ti", usd: 327 },
+  { name: "RX 6700 XT", usd: 364 },
+  { name: "RX 6800", usd: 442 },
+  { name: "RTX 3080", usd: 473 },
+  { name: "RX 6800 XT", usd: 511 },
+  { name: "RX 7800 XT", usd: 649 }
+];
+
+// Platform costs when a CPU upgrade means a new socket.
+const RAM_TYPE = { LGA1155: "DDR3", LGA1150: "DDR3", LGA2011: "DDR3", "AM3+": "DDR3", LGA1151: "DDR4", LGA1200: "DDR4", LGA2066: "DDR4", AM4: "DDR4", LGA1700: "DDR4", AM5: "DDR5", LGA1851: "DDR5" };
+const BOARD_USD = { AM4: 100, AM5: 130, LGA1700: 110 };          // cheapest decent B550 / B650 / B760 DDR4 board (approx.)
+const BOARD_LABEL = { AM4: "B550 motherboard (AM4)", AM5: "B650 motherboard (AM5)", LGA1700: "B760 DDR4 motherboard (LGA1700)" };
+const RAM_USD = { DDR4: { 16: 104, 32: 209 }, DDR5: { 16: 249, 32: 439 } };
+const COOLER_USD = 35;
+function psuUsd(w) { return w >= 850 ? 120 : w >= 750 ? 95 : 75; }
 
 const AMAZON_TAG = "pcbuddy0df-20";
 function shopLink(name) {
@@ -2623,8 +2745,9 @@ function moboIcon(color) {
   </svg>`;
 }
 
-function updatePreview(kind, raw, tier) {
-  const el = document.getElementById(kind + "-preview");
+function updatePreview(kind, raw, tier, previewId) {
+  const el = document.getElementById(previewId || kind + "-preview");
+  if (!el) return;
   if (!raw || tier === null) { el.classList.remove("show"); el.innerHTML = ""; return; }
   const brand = detectBrand(raw, kind);
   const icon = kind === "cpu" ? chipIcon(brand.color) : kind === "gpu" ? gpuIcon(brand.color) : moboIcon(brand.color);
@@ -2663,8 +2786,10 @@ function getCpuTier(raw) { const k = bestKeyMatch(raw, Object.keys(CPU_TIERS)); 
 function lookupKey(raw, table) { return bestKeyMatch(raw, Object.keys(table)); }
 function getMoboInfo(raw) { const k = bestKeyMatch(raw, Object.keys(MOBO_DB)); return k ? MOBO_DB[k] : null; }
 
-GPU_UPGRADES.forEach(u => { u.minTier = getGpuTier(u.name); u.price = ""; });
-CPU_UPGRADES.forEach(u => { u.minTier = getCpuTier(u.name); u.socket = CPU_SOCKETS[lookupKey(u.name, CPU_TIERS)]; u.price = ""; });
+GPU_UPGRADES.forEach(u => { u.minTier = getGpuTier(u.name); u.kind = "gpu"; });
+USED_GPUS.forEach(u => { u.minTier = getGpuTier(u.name); u.kind = "gpu"; u.used = true; });
+CPU_UPGRADES.forEach(u => { u.minTier = getCpuTier(u.name); u.socket = CPU_SOCKETS[lookupKey(u.name, CPU_TIERS)]; u.kind = "cpu"; });
+USED_GPUS.sort((a, b) => a.minTier - b.minTier);
 GPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
 CPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
 
@@ -2675,13 +2800,46 @@ let currentCpuSocket = null;
 function suggestUpgrades(currentTier, table) {
   // Only suggest parts that are a real step up (not a sidegrade).
   const cur = currentTier === null ? 0 : currentTier;
-  let picks = table.filter(u => u.minTier >= cur + 0.4);
+  let picks = table.filter(u => u.minTier >= cur + 0.4).map(u => ({ ...u, price: `≈$${u.usd}` }));
   if (table === CPU_UPGRADES) {
     picks = picks
-      .map(u => ({ ...u, price: !currentCpuSocket ? "" : u.socket === currentCpuSocket ? "fits your current motherboard" : "needs a new motherboard" }))
+      .map(u => ({ ...u, price: u.price + (!currentCpuSocket ? "" : u.socket === currentCpuSocket ? " · fits your current motherboard" : " · needs a new motherboard") }))
       .sort((a, b) => (b.socket === currentCpuSocket) - (a.socket === currentCpuSocket) || a.minTier - b.minTier);
   }
   return picks.slice(0, 3);
+}
+
+// A cheaper used card that performs about as well as the first new pick.
+function usedAlternative(newPick) {
+  if (!newPick || newPick.kind !== "gpu") return null;
+  const c = USED_GPUS.filter(u => u.minTier >= newPick.minTier - 0.2 && u.usd <= newPick.usd * 0.85).sort((a, b) => a.usd - b.usd)[0];
+  if (!c) return null;
+  return { ...c, name: `Used ${c.name}`, price: `≈$${c.usd} used`, link: ebayLink(c.name) };
+}
+
+function ebayLink(name) { return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(name + " graphics card")}`; }
+
+// Average FPS change across all games (geometric mean), as a whole percent.
+function fpsGainPct(cpuA, gpuA, cpuB, gpuB, resKey, setKey) {
+  if ([cpuA, gpuA, cpuB, gpuB].some(t => t === null || t === undefined)) return null;
+  let logSum = 0;
+  GAMES.forEach(g => { logSum += Math.log(fpsRaw(g, resKey, cpuB, gpuB, setKey) / fpsRaw(g, resKey, cpuA, gpuA, setKey)); });
+  return Math.round((Math.exp(logSum / GAMES.length) - 1) * 100);
+}
+
+function decorateSuggestions(list, cpuTier, gpuTier, resKey, setKey) {
+  (list || []).forEach(s => {
+    if (s.kind === "gpu") s.gain = fpsGainPct(cpuTier, gpuTier, cpuTier, Math.max(gpuTier || 0, s.minTier), resKey, setKey);
+    else if (s.kind === "cpu") s.gain = fpsGainPct(cpuTier, gpuTier, Math.max(cpuTier || 0, s.minTier), gpuTier, resKey, setKey);
+  });
+  return list;
+}
+
+function suggestionItemHtml(s) {
+  const link = s.link || shopLink(s.name);
+  const rel = s.link ? "noopener noreferrer" : "noopener noreferrer sponsored";
+  const gain = s.gain !== undefined && s.gain !== null && s.gain >= 1 ? `<span class="gain">≈ +${s.gain}% FPS</span>` : "";
+  return `<span>${esc(s.name)}</span>${s.price ? `<span class="price">(${esc(s.price)})</span>` : ""}${gain}<a class="shop-link" href="${link}" target="_blank" rel="${rel}">${s.used ? "Find used" : "View price"}</a>`;
 }
 
 // Known full-load power for common parts (AMD package power / GPU board power).
@@ -2871,21 +3029,24 @@ function psuShortfall(cpuTierVal, gpuTierVal, currentPsu, cpuName, gpuName) {
 
 // ================= FPS estimation =================
 
-function fpsForGame(game, resKey, cpuTier, gpuTier) {
-  if (cpuTier === null || gpuTier === null) return null;
-  const scale = RES_SCALE[resKey];
-  const gpuReq = game.gpuReq1080 * scale;
+function fpsRaw(game, resKey, cpuTier, gpuTier, setKey) {
+  const set = SETTINGS[setKey] || SETTINGS.high;
+  const gpuReq = game.gpuReq1080 * RES_SCALE[resKey] * set.gpu;
+  const cpuReq = game.cpuReq * set.cpu;
   const fpsGpu = 60 * Math.pow(Math.max(gpuTier, 0.1) / gpuReq, 0.9);
-  const fpsCpu = 60 * Math.pow(Math.max(cpuTier, 0.1) / game.cpuReq, 0.8);
-  let fps = Math.min(fpsGpu, fpsCpu, 400);
-  fps = Math.max(fps, 5);
-  return Math.round(fps / 5) * 5;
+  const fpsCpu = 60 * Math.pow(Math.max(cpuTier, 0.1) / cpuReq, 0.8);
+  return Math.max(Math.min(fpsGpu, fpsCpu, game.cap || 400), 5);
 }
 
-function requiredTierForFps(game, resKey, targetFps) {
-  const scale = RES_SCALE[resKey];
-  const gpuReq = game.gpuReq1080 * scale * Math.pow(targetFps / 60, 1 / 0.9);
-  const cpuReq = game.cpuReq * Math.pow(targetFps / 60, 1 / 0.8);
+function fpsForGame(game, resKey, cpuTier, gpuTier, setKey) {
+  if (cpuTier === null || gpuTier === null) return null;
+  return Math.round(fpsRaw(game, resKey, cpuTier, gpuTier, setKey || "high") / 5) * 5;
+}
+
+function requiredTierForFps(game, resKey, targetFps, setKey) {
+  const set = SETTINGS[setKey || "high"] || SETTINGS.high;
+  const gpuReq = game.gpuReq1080 * RES_SCALE[resKey] * set.gpu * Math.pow(targetFps / 60, 1 / 0.9);
+  const cpuReq = game.cpuReq * set.cpu * Math.pow(targetFps / 60, 1 / 0.8);
   return { gpuReq, cpuReq };
 }
 
@@ -2923,7 +3084,7 @@ function estimateBuildValue(inputs, cpuTier, gpuTier, moboInfo) {
 
 // ================= Custom autocomplete =================
 
-function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn) {
+function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn, previewId) {
   const input = document.getElementById(inputId);
   const list = document.getElementById(listId);
   let activeIndex = -1;
@@ -2940,7 +3101,7 @@ function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn) {
         e.preventDefault();
         input.value = m;
         list.classList.remove("open");
-        updatePreview(kind, m, lookupFn(m));
+        updatePreview(kind, m, lookupFn(m), previewId);
       });
       list.appendChild(item);
     });
@@ -2950,7 +3111,7 @@ function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn) {
 
   input.addEventListener("input", () => {
     const val = input.value.trim();
-    updatePreview(kind, val, lookupFn(val));
+    updatePreview(kind, val, lookupFn(val), previewId);
     if (!val) { list.classList.remove("open"); return; }
     const q = val.toUpperCase();
     const matches = dataArray.filter(m => m.toUpperCase().includes(q));
@@ -3005,6 +3166,7 @@ function analyzePC() {
       loading.classList.remove("show");
       try {
         renderResults(inputs);
+        try { history.replaceState(null, "", buildShareUrl()); } catch (err) {}
       } catch (e) {
         loading.classList.remove("show");
         results.style.display = "block";
@@ -3283,12 +3445,41 @@ function renderResults(inputs) {
       <div class="meters">${meterHtml}</div>
     </div>
     ${topHtml}
+    <div class="share-row">
+      <button type="button" class="mini-btn" id="share-btn">Copy link to this result</button>
+      <button type="button" class="mini-btn" id="report-btn">Report a wrong result</button>
+      <span id="share-status"></span>
+    </div>
+    <div class="report-box" id="report-box" hidden>
+      <label for="report-msg" style="font-size:13.5px;">What looks wrong? (e.g. "my RTX 3070 gets 140 FPS in Fortnite, not 90")</label>
+      <textarea id="report-msg" maxlength="2000"></textarea>
+      <input type="text" id="report-contact" maxlength="200" placeholder="Email (optional — only if you want a reply)">
+      <div class="share-row"><button type="button" class="mini-btn" id="report-send">Send report</button><span id="report-status"></span></div>
+    </div>
     <details class="howcalc">
       <summary>How is this score calculated?</summary>
       <p>It blends your CPU and GPU's estimated performance tier with RAM amount, storage type, and whether your cooling matches your CPU's heat output relative to what's typically needed for your selected use case. It's a general guide built from tier comparisons, not a measured benchmark.</p>
     </details>
   `;
   results.appendChild(scoreBlock);
+  wireShareAndReport(scoreBlock);
+
+  // ---- Before/after FPS on upgrade picks, plus a cheaper used alternative ----
+  const resKeyAll = RES_FROM_USECASE[usecase];
+  const setKey = currentSettingsKey();
+  const shownPicks = new Set();
+  recs.forEach(r => {
+    if (!r.suggestions || !r.suggestions.length) return;
+    // Don't repeat the exact same parts the previous tip already listed.
+    const fresh = r.suggestions.filter(x => !x.kind || !shownPicks.has(x.name));
+    r.suggestions.forEach(x => { if (x.kind) shownPicks.add(x.name); });
+    r.suggestions = fresh;
+    if (!fresh.length) return;
+    const firstGpu = r.suggestions.find(x => x.kind === "gpu" && !x.used);
+    const alt = usedAlternative(firstGpu);
+    if (alt && !r.suggestions.some(x => x.name === alt.name)) r.suggestions.push(alt);
+    decorateSuggestions(r.suggestions, cpuTier, gpuTier, resKeyAll, setKey);
+  });
 
   // ---- Recommendation rail ----
   const rail = document.createElement("div");
@@ -3305,7 +3496,7 @@ function renderResults(inputs) {
       const ul = document.createElement("ul");
       r.suggestions.forEach(s => {
         const li = document.createElement("li");
-        li.innerHTML = `<span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a>`;
+        li.innerHTML = `${suggestionItemHtml(s)}`;
         ul.appendChild(li);
       });
       item.appendChild(ul);
@@ -3319,17 +3510,75 @@ function renderResults(inputs) {
   const fpsBlock = document.createElement("div");
   fpsBlock.className = "section-block";
   if (cpuTier !== null && gpuTier !== null) {
-    const rows = GAMES.map(g => {
-      const fps = fpsForGame(g, resKey, cpuTier, gpuTier);
-      const color = fps >= 60 ? "var(--signal)" : fps >= 30 ? "var(--warn)" : "var(--alert)";
-      return `<tr><td>${g.name}</td><td class="fps" style="color:${color}">${fps} FPS</td></tr>`;
-    }).join("");
-    fpsBlock.innerHTML = `<div class="section-title">Estimated FPS at ${RES_LABELS[resKey]}</div><p class="sub small">High settings, estimated from tier comparisons.</p>
-      <table class="readout-table"><thead><tr><th>Game</th><th class="num">FPS</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const renderFpsRows = (setK) => {
+      const ordered = focusGame ? [focusGame, ...GAMES.filter(g => g !== focusGame)] : GAMES;
+      return ordered.map(g => {
+        const fps = fpsForGame(g, resKey, cpuTier, gpuTier, setK);
+        const color = fps >= 60 ? "var(--signal)" : fps >= 30 ? "var(--warn)" : "var(--alert)";
+        const capNote = g.cap && fps >= g.cap ? " (game cap)" : fps >= 400 ? "+" : "";
+        return `<tr class="${g === focusGame ? "hl" : ""}"><td>${esc(g.name)}</td><td class="fps" style="color:${color}">${fps}${capNote} FPS</td></tr>`;
+      }).join("");
+    };
+    fpsBlock.innerHTML = `<div class="section-title">Estimated FPS at ${RES_LABELS[resKey]}</div>
+      <div class="grid2" style="margin:8px 0 4px;align-items:end;"><p class="sub small" style="margin:0;">Estimated from tier comparisons — real results vary with drivers, patches and upscaling.</p>
+      <div><label for="fps-set" style="font-size:13px;margin-bottom:6px;">Settings</label><select id="fps-set">${Object.entries(SETTINGS).map(([k, v]) => `<option value="${k}"${k === setKey ? " selected" : ""}>${v.label}</option>`).join("")}</select></div></div>
+      <table class="readout-table"><thead><tr><th>Game</th><th class="num">FPS</th></tr></thead><tbody>${renderFpsRows(setKey)}</tbody></table>`;
+    fpsBlock.querySelector("#fps-set").addEventListener("change", (e) => {
+      document.getElementById("settings").value = e.target.value;
+      fpsBlock.querySelector("tbody").innerHTML = renderFpsRows(e.target.value);
+      history.replaceState(null, "", buildShareUrl());
+    });
   } else {
     fpsBlock.innerHTML = `<div class="section-title">Estimated FPS in popular games</div><p class="sub small">Enter both a CPU and GPU to see estimated FPS across popular games.</p>`;
   }
   results.appendChild(fpsBlock);
+
+  // ---- Budget mode ----
+  const budgetBlock = document.createElement("div");
+  budgetBlock.className = "section-block";
+  budgetBlock.innerHTML = `
+    <div class="section-title">What's the best upgrade for my budget?</div>
+    <p class="sub small">Ranks real parts by how much FPS they add at your resolution and settings — including any new motherboard, RAM, cooler or power supply the upgrade would force you to buy. Prices checked ${PRICES_CHECKED}; they change often.</p>
+    <div class="grid2" style="margin-top:14px;">
+      <div><label for="budget-amt">Budget</label><select id="budget-amt">${[150, 250, 350, 500, 700, 1000, 1500, 2500].map(v => `<option value="${v}"${v === 500 ? " selected" : ""}>$${v}</option>`).join("")}</select></div>
+      <div><label for="budget-game">Show before/after for</label><select id="budget-game">${GAMES.map(g => `<option value="${esc(g.slug)}"${g === (focusGame || GAMES[0]) ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select></div>
+    </div>
+    <label class="check-row"><input type="checkbox" id="budget-used" checked> Include used graphics cards (often much better value right now)</label>
+    <button class="analyze" id="budget-btn" type="button" style="margin-top:18px;">Find my best upgrade</button>
+    <div id="budget-out"></div>`;
+  results.appendChild(budgetBlock);
+  budgetBlock.querySelector("#budget-btn").addEventListener("click", () => {
+    const out = budgetBlock.querySelector("#budget-out");
+    if (cpuTier === null || gpuTier === null) {
+      out.innerHTML = `<div class="rail"><div class="rail-item"><p>Enter both a CPU and GPU above and click Analyze first.</p></div></div>`;
+      return;
+    }
+    const budget = parseInt(budgetBlock.querySelector("#budget-amt").value, 10);
+    const game = GAMES.find(g => g.slug === budgetBlock.querySelector("#budget-game").value) || GAMES[0];
+    const includeUsed = budgetBlock.querySelector("#budget-used").checked;
+    const setK = currentSettingsKey();
+    const opts = budgetOptions({ cpuTier, gpuTier, cpuInput, gpuInput, cpuSocket: currentCpuSocket, ram, psu, cooling, resKey, setK, includeUsed }, budget);
+
+    let html = "";
+    if (ram <= 8) html += `<div class="rail-item is-warn" style="list-style:none;"><p>Before anything else: going from ${ram}GB to 16GB of RAM fixes stutter that FPS numbers don't show. It costs roughly $${RAM_USD.DDR4[16]} for DDR4 right now (DDR3 used kits are much cheaper; DDR5 is about $${RAM_USD.DDR5[16]}).</p></div>`;
+    if (storageType === "hdd") html += `<div class="rail-item is-warn"><p>Also worth it: moving Windows and your games to an SSD. It won't raise FPS, but load times and stutter improve a lot.</p></div>`;
+    if (!opts.length) {
+      html += `<div class="rail-item"><p>Nothing within $${budget} gives a meaningful FPS boost over what you have. Try a higher budget — or your PC may already be close to the top for its platform.</p></div>`;
+    } else {
+      opts.forEach(o => {
+        const before = fpsForGame(game, resKey, cpuTier, gpuTier, setK);
+        const after = fpsForGame(game, resKey, o.cpuT, o.gpuT, setK);
+        html += `<div class="opt-card">
+          ${o.tag ? `<div class="opt-tag">${o.tag}</div>` : ""}
+          <div class="opt-head"><span>${esc(o.title)}</span><span class="gain" style="font-size:14px;">≈ +${o.gain}% FPS</span></div>
+          <div class="opt-meta">≈ $${o.cost} total · ${esc(game.name)}: ${before} → ${after} FPS</div>
+          <ul class="opt-items">${o.items.map(it => `<li>${esc(it.name)} — ≈$${it.usd}${it.used ? " used" : ""}${it.link ? `<a href="${it.link}" target="_blank" rel="noopener noreferrer${it.used ? "" : " sponsored"}">${it.used ? "find used" : "view price"}</a>` : ""}</li>`).join("")}</ul>
+        </div>`;
+      });
+      if (opts.some(o => o.items.some(it => it.used))) html += `<p class="sub small" style="margin-top:10px;">Buying used: check the seller's feedback, ask for a photo of it running, and prefer listings with returns. Prices are approximate.</p>`;
+    }
+    out.innerHTML = `<div style="margin-top:18px;">${html}</div>`;
+  });
 
   // ---- Build value ----
   const bv = estimateBuildValue(inputs, cpuTier, gpuTier, moboInfo);
@@ -3354,7 +3603,7 @@ function renderResults(inputs) {
     <div class="grid2" style="margin: 14px 0;">
       <div>
         <label style="margin-bottom:6px;">Game</label>
-        <select id="plan-game">${GAMES.map(g => `<option value="${g.name}">${g.name}</option>`).join("")}</select>
+        <select id="plan-game">${GAMES.map(g => `<option value="${esc(g.name)}">${esc(g.name)}</option>`).join("")}</select>
       </div>
       <div>
         <label style="margin-bottom:6px;">Target FPS</label>
@@ -3378,14 +3627,20 @@ function renderResults(inputs) {
   `;
   results.appendChild(plannerBlock);
   plannerBlock.querySelector("#plan-res").value = resKey;
+  if (focusGame) plannerBlock.querySelector("#plan-game").value = focusGame.name;
 
   plannerBlock.querySelector("#plan-btn").addEventListener("click", () => {
     const gName = plannerBlock.querySelector("#plan-game").value;
     const targetFps = parseInt(plannerBlock.querySelector("#plan-fps").value, 10);
     const planRes = plannerBlock.querySelector("#plan-res").value;
     const game = GAMES.find(g => g.name === gName);
-    const { gpuReq, cpuReq } = requiredTierForFps(game, planRes, targetFps);
+    const planSet = currentSettingsKey();
+    const { gpuReq, cpuReq } = requiredTierForFps(game, planRes, targetFps, planSet);
     const out = plannerBlock.querySelector("#plan-output");
+    if (game.cap && targetFps > game.cap) {
+      out.innerHTML = `<div class="rail"><div class="rail-item is-warn"><p>${esc(game.name)} is locked to ${game.cap} FPS by the game itself, so no hardware will get it to ${targetFps} FPS.</p></div></div>`;
+      return;
+    }
 
     if (cpuTier === null || gpuTier === null) {
       out.innerHTML = `<div class="rail"><div class="rail-item"><p>Enter both a CPU and GPU above and click Analyze first, then come back to this.</p></div></div>`;
@@ -3406,15 +3661,15 @@ function renderResults(inputs) {
 
     if (needsGpu) {
       const filtered = suggestUpgrades(gpuTier, GPU_UPGRADES).filter(u => u.minTier >= gpuReq - 0.5);
-      const picks = (filtered.length ? filtered : suggestUpgrades(gpuTier, GPU_UPGRADES)).slice(0, 2);
-      const list = picks.map(s => `<li><span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
+      const picks = decorateSuggestions((filtered.length ? filtered : suggestUpgrades(gpuTier, GPU_UPGRADES)).slice(0, 2), cpuTier, gpuTier, planRes, planSet);
+      const list = picks.map(s => `<li>${suggestionItemHtml(s)}</li>`).join("");
       html += `<div class="rail-item is-priority"><p>To hit ~${targetFps} FPS in ${game.name} at ${RES_LABELS[planRes]}, your GPU needs to be stronger.</p><ul>${list}</ul></div>`;
       if (picks.length) { plannedGpuTier = picks[0].minTier; plannedGpuName = picks[0].name; }
     }
     if (needsCpu) {
       const filtered = suggestUpgrades(cpuTier, CPU_UPGRADES).filter(u => u.minTier >= cpuReq - 0.5);
-      const picks = (filtered.length ? filtered : suggestUpgrades(cpuTier, CPU_UPGRADES)).slice(0, 2);
-      const list = picks.map(s => `<li><span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
+      const picks = decorateSuggestions((filtered.length ? filtered : suggestUpgrades(cpuTier, CPU_UPGRADES)).slice(0, 2), cpuTier, gpuTier, planRes, planSet);
+      const list = picks.map(s => `<li>${suggestionItemHtml(s)}</li>`).join("");
       html += `<div class="rail-item is-priority"><p>Your CPU would also need to be stronger to sustain ~${targetFps} FPS.</p><ul>${list}</ul></div>`;
       if (picks.length) { plannedCpuTier = picks[0].minTier; plannedCpuName = picks[0].name; }
     }
@@ -3444,6 +3699,216 @@ function renderResults(inputs) {
     scoreBlock.scrollIntoView({ behavior: "smooth", block: "start" });
   }, 60);
 }
+
+// ================= Budget mode =================
+function budgetOptions(st, budget) {
+  const { cpuTier, gpuTier, cpuInput, gpuInput, cpuSocket, ram, psu, cooling, resKey, setK, includeUsed } = st;
+  const gpuCands = GPU_UPGRADES.concat(includeUsed ? USED_GPUS : []).filter(g => g.minTier >= gpuTier + 0.4);
+  const cpuCands = CPU_UPGRADES.filter(c => c.minTier >= cpuTier + 0.4);
+  const ramGb = ram >= 32 ? 32 : 16;
+  function cpuItems(c) {
+    const items = [{ name: c.name, usd: c.usd, link: shopLink(c.name) }];
+    if (c.socket !== cpuSocket) {
+      items.push({ name: BOARD_LABEL[c.socket], usd: BOARD_USD[c.socket], link: shopLink(BOARD_LABEL[c.socket]) });
+      const need = RAM_TYPE[c.socket], have = cpuSocket ? RAM_TYPE[cpuSocket] : null;
+      if (need !== have) items.push({ name: `${ramGb}GB ${need} RAM (your current RAM won't fit)`, usd: RAM_USD[need][ramGb], link: shopLink(`${ramGb}GB ${need} RAM kit`) });
+    }
+    if (!c.cooler && cooling === "stock") items.push({ name: "Tower air cooler (this CPU has none in the box)", usd: COOLER_USD, link: shopLink("tower CPU air cooler") });
+    return items;
+  }
+  const gpuItem = g => ({ name: g.used ? `Used ${g.name}` : g.name, usd: g.usd, used: !!g.used, link: g.used ? ebayLink(g.name) : shopLink(g.name) });
+  const opts = [];
+  function add(title, items, cpuT, gpuT, cpuName, gpuName) {
+    const sf = psuShortfall(cpuT, gpuT, psu, cpuName, gpuName);
+    if (sf) items = items.concat([{ name: `${sf.recommendedPsu}W power supply (yours is ${sf.psuW}W)`, usd: psuUsd(sf.recommendedPsu), link: shopLink(`${sf.recommendedPsu}W 80+ Gold power supply`) }]);
+    const cost = items.reduce((a, i) => a + i.usd, 0);
+    if (cost > budget) return;
+    const gain = fpsGainPct(cpuTier, gpuTier, cpuT, gpuT, resKey, setK);
+    if (gain === null || gain < 3) return;
+    opts.push({ title, items, cost, gain, cpuT, gpuT });
+  }
+  gpuCands.forEach(g => add(g.used ? `Used ${g.name}` : g.name, [gpuItem(g)], cpuTier, g.minTier, cpuInput, g.name));
+  cpuCands.forEach(c => add(c.name, cpuItems(c), c.minTier, gpuTier, c.name, gpuInput));
+  gpuCands.forEach(g => cpuCands.forEach(c => add(`${c.name} + ${g.used ? "used " + g.name : g.name}`, cpuItems(c).concat([gpuItem(g)]), c.minTier, g.minTier, c.name, g.name)));
+  if (!opts.length) return [];
+  opts.sort((a, b) => b.gain - a.gain || a.cost - b.cost);
+  const picks = [];
+  const best = opts[0]; best.tag = "Biggest boost in your budget"; picks.push(best);
+  const cheap = opts.filter(o => o.gain >= best.gain * 0.7).sort((a, b) => a.cost - b.cost)[0];
+  if (cheap && cheap !== best) { cheap.tag = "Most of the boost for less"; picks.push(cheap); }
+  const value = opts.slice().sort((a, b) => b.gain / b.cost - a.gain / a.cost)[0];
+  if (value && !picks.includes(value)) { value.tag = "Best value per dollar"; picks.push(value); }
+  return picks;
+}
+
+// ================= Shareable links + reports =================
+const SHARE_FIELDS = { cpu: "cpu", gpu: "gpu", mobo: "mobo", ram: "ram", st: "storagetype", sc: "storagecap", psu: "psu", cool: "cooling", use: "usecase", set: "settings" };
+
+function buildShareUrl() {
+  const p = new URLSearchParams();
+  Object.entries(SHARE_FIELDS).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    const v = el ? el.value.trim() : "";
+    if (v) p.set(k, v);
+  });
+  if (focusGame) p.set("game", focusGame.slug);
+  return location.origin + location.pathname + "?" + p.toString();
+}
+
+function applyShareParams() {
+  const p = new URLSearchParams(location.search);
+  const g = p.get("game");
+  focusGame = GAMES.find(x => x.slug === g) || null;
+  if (focusGame) {
+    const banner = document.getElementById("game-banner");
+    banner.textContent = `Checking ${focusGame.name}: enter your CPU and GPU, then hit Analyze — your estimated ${focusGame.name} FPS will be at the top of the FPS table.`;
+    banner.hidden = false;
+    document.title = `Can my PC run ${focusGame.name}? — PCBuddy`;
+  }
+  let hasParts = false;
+  Object.entries(SHARE_FIELDS).forEach(([k, id]) => {
+    if (!p.has(k)) return;
+    const el = document.getElementById(id);
+    const v = p.get(k).slice(0, 80);
+    if (el.tagName === "SELECT") { if ([...el.options].some(o => o.value === v)) el.value = v; }
+    else el.value = v;
+    if (k === "cpu" || k === "gpu") hasParts = true;
+  });
+  const cpuV = document.getElementById("cpu").value, gpuV = document.getElementById("gpu").value, moboV = document.getElementById("mobo").value;
+  if (cpuV) updatePreview("cpu", cpuV, getCpuTier(cpuV));
+  if (gpuV) updatePreview("gpu", gpuV, getGpuTier(gpuV));
+  if (moboV) updatePreview("mobo", moboV, getMoboInfo(moboV) ? 1 : null);
+  if (hasParts) analyzePC();
+}
+
+function wireShareAndReport(block) {
+  const status = block.querySelector("#share-status");
+  block.querySelector("#share-btn").addEventListener("click", () => {
+    const url = buildShareUrl();
+    const showUrl = () => {
+      status.textContent = "";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.readOnly = true; inp.value = url;
+      status.appendChild(inp); inp.select();
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(() => { status.textContent = "Link copied — paste it anywhere."; }).catch(showUrl);
+    } else showUrl();
+  });
+  const box = block.querySelector("#report-box");
+  block.querySelector("#report-btn").addEventListener("click", () => {
+    box.hidden = !box.hidden;
+    if (!box.hidden) box.querySelector("textarea").focus();
+  });
+  block.querySelector("#report-send").addEventListener("click", () => {
+    const msg = box.querySelector("#report-msg").value.trim();
+    const st = box.querySelector("#report-status");
+    if (msg.length < 5) { st.textContent = "Tell us a bit about what looks wrong first."; return; }
+    const link = buildShareUrl();
+    const body = new URLSearchParams({ "form-name": "report", "bot-field": "", link, message: msg, contact: box.querySelector("#report-contact").value.trim() });
+    st.textContent = "Sending…";
+    fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+      .then(r => {
+        if (!r.ok) throw new Error("status " + r.status);
+        st.textContent = "Thanks — report sent!";
+        box.querySelector("#report-msg").value = "";
+      })
+      .catch(() => {
+        const issue = `https://github.com/connor61-61/pcbuddy/issues/new?title=${encodeURIComponent("Wrong result report")}&body=${encodeURIComponent(msg + "\n\nResult link: " + link)}`;
+        st.innerHTML = `Couldn't send it from here. You can <a href="${issue}" target="_blank" rel="noopener noreferrer" style="color:var(--copper)">report it on GitHub</a> instead.`;
+      });
+  });
+}
+
+// ================= GPU auto-detect + CPU thread hint =================
+function detectGpu() {
+  const status = document.getElementById("detect-status");
+  let renderer = "";
+  try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if (gl) {
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      renderer = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    }
+  } catch (e) { renderer = ""; }
+  if (!renderer) { status.textContent = "Your browser didn't share its graphics info — use the \"Not sure what parts you have?\" tips above."; return; }
+  const clean = renderer.replace(/^ANGLE \(/i, "").replace(/\(0x[0-9a-f]+\)/ig, "").replace(/(Direct3D|vs_\d|OpenGL|Vulkan).*$/i, "").replace(/[),\s]+$/, "").replace(/\s+/g, " ").trim();
+  const integrated = /UHD|Iris|Intel\(R\) HD|HD Graphics|Radeon\(TM\) Graphics|Radeon Graphics|Vega \d+ Graphics|Apple|Mali|Adreno|SwiftShader|llvmpipe|Microsoft Basic/i.test(clean);
+  const key = integrated ? null : bestKeyMatch(clean, Object.keys(GPU_TIERS));
+  if (key) {
+    const display = GPU_LIST.find(n => bestKeyMatch(n, Object.keys(GPU_TIERS)) === key) || key;
+    document.getElementById("gpu").value = display;
+    updatePreview("gpu", display, GPU_TIERS[key]);
+    status.textContent = /laptop|mobile|max-q/i.test(clean)
+      ? `Found ${clean}. Laptop GPUs are slower than the desktop card with the same name, so treat results as optimistic.`
+      : `Found ${clean}.`;
+  } else if (integrated) {
+    status.textContent = `Your browser is drawing with ${clean}${/SwiftShader|llvmpipe|Basic/i.test(clean) ? " (software rendering)" : " (built-in graphics)"}. If you have a separate graphics card, pick it from the list — some laptops run the browser on the built-in chip.`;
+  } else {
+    status.textContent = `Your browser reported "${clean}", which we don't recognize yet — please pick your GPU from the list.`;
+  }
+}
+
+function showCpuHint() {
+  const n = navigator.hardwareConcurrency;
+  const el = document.getElementById("cpu-hint");
+  if (!n || !el) return;
+  el.textContent = `Your browser reports ${n} CPU threads — handy for double-checking which model you have.`;
+  el.hidden = false;
+}
+
+// ================= Compare two builds =================
+function compareBuilds() {
+  const out = document.getElementById("cmp-out");
+  const res = document.getElementById("cmp-res").value;
+  const setK = document.getElementById("cmp-set").value;
+  const builds = ["a", "b"].map(x => {
+    const cpu = document.getElementById(`cmp${x}-cpu`).value.trim();
+    const gpu = document.getElementById(`cmp${x}-gpu`).value.trim();
+    return { cpu, gpu, cpuT: cpu ? getCpuTier(cpu) : null, gpuT: gpu ? getGpuTier(gpu) : null };
+  });
+  const problems = [];
+  builds.forEach((x, i) => {
+    const L = i ? "B" : "A";
+    if (x.cpuT === null) problems.push(`Build ${L}: ${x.cpu ? `we don't recognize the CPU "${x.cpu}" — pick one from the suggestions` : "enter a CPU"}`);
+    if (x.gpuT === null) problems.push(`Build ${L}: ${x.gpu ? `we don't recognize the GPU "${x.gpu}" — pick one from the suggestions` : "enter a GPU"}`);
+  });
+  if (problems.length) {
+    out.innerHTML = `<div class="top-fix">${problems.map(t => `<div class="item">${esc(t)}</div>`).join("")}</div>`;
+    return;
+  }
+  const [A, B] = builds;
+  const rows = GAMES.map(g => {
+    const fa = fpsForGame(g, res, A.cpuT, A.gpuT, setK), fb = fpsForGame(g, res, B.cpuT, B.gpuT, setK);
+    return `<tr><td>${esc(g.name)}</td><td class="num ${fa > fb ? "win" : ""}">${fa}</td><td class="num ${fb > fa ? "win" : ""}">${fb}</td></tr>`;
+  }).join("");
+  const gain = fpsGainPct(A.cpuT, A.gpuT, B.cpuT, B.gpuT, res, setK);
+  const summary = Math.abs(gain) < 3 ? "These two builds perform about the same."
+    : gain > 0 ? `Build B is about ${gain}% faster on average.`
+    : `Build A is about ${Math.round((1 / (1 + gain / 100) - 1) * 100)}% faster on average.`;
+  const watts = x => {
+    const w = estCpuWatts(x.cpuT, x.cpu) + estGpuWatts(x.gpuT, x.gpu) + 90;
+    return `~${w}W under load, ${Math.ceil(w * 1.3 / 50) * 50}W+ power supply recommended`;
+  };
+  out.innerHTML = `<div class="top-fix" style="border-left-color:var(--signal);margin-top:24px;">
+      <div class="item">${summary} (${RES_LABELS[res]}, ${SETTINGS[setK].label} settings)</div>
+      <div class="item" style="color:var(--text-dim);">A: ${esc(A.cpu)} + ${esc(A.gpu)} — ${watts(A)}</div>
+      <div class="item" style="color:var(--text-dim);">B: ${esc(B.cpu)} + ${esc(B.gpu)} — ${watts(B)}</div>
+    </div>
+    <table class="readout-table" style="margin-top:14px;"><thead><tr><th>Game</th><th class="num">Build A</th><th class="num">Build B</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="sub small" style="margin-top:10px;">Estimated FPS. Real results vary with drivers, game patches and upscaling.</p>`;
+}
+
+// ================= Init =================
+setupAutocomplete("cmpa-cpu", "cmpa-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
+setupAutocomplete("cmpa-gpu", "cmpa-gpu-ac", GPU_LIST, "gpu", getGpuTier, "none");
+setupAutocomplete("cmpb-cpu", "cmpb-cpu-ac", CPU_LIST, "cpu", getCpuTier, "none");
+setupAutocomplete("cmpb-gpu", "cmpb-gpu-ac", GPU_LIST, "gpu", getGpuTier, "none");
+document.getElementById("cmp-btn").addEventListener("click", compareBuilds);
+document.getElementById("detect-gpu").addEventListener("click", detectGpu);
+showCpuHint();
+applyShareParams();
 </script>
 
 </body>
