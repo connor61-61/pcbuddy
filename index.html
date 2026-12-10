@@ -389,12 +389,13 @@
 <script>
 // ================= Error reporting =================
 window.onerror = function(msg, url, line, col, error) {
+  console.error("PCBuddy error:", msg, "line", line, error && error.stack);
   const results = document.getElementById("results");
   const loading = document.getElementById("loading");
   if (loading) loading.classList.remove("show");
   if (results) {
     results.style.display = "block";
-    results.innerHTML = "<pre style='color:#e2665a;background:#1a1415;padding:12px;border-left:3px solid #e2665a;white-space:pre-wrap;font-family:monospace;font-size:13px;'>JS Error: " + msg + "\nLine: " + line + "\n\n" + (error ? error.stack : "") + "</pre>";
+    results.innerHTML = "<div style='color:#e2665a;background:#1a1415;padding:14px;border-left:3px solid #e2665a;'>Something went wrong while analyzing that. Please check the parts you entered and try again — if it keeps happening, let us know.</div>";
   }
   return false;
 };
@@ -410,7 +411,27 @@ const GPU_TIERS = {
   "RTX 4060": 4.4, "RTX 4060 TI": 5.0, "RTX 4060 TI 16GB": 5.1, "RTX 4070": 5.8, "RTX 4070 SUPER": 6.2, "RTX 4070 TI": 6.8, "RTX 4070 TI SUPER": 7.2, "RTX 4080": 7.7, "RTX 4080 SUPER": 8.0, "RTX 4090": 9.8,
   "RTX 5050": 3.4, "RTX 5060": 4.5, "RTX 5060 TI 16GB": 5.2, "RTX 5060 TI 8GB": 5.0, "RTX 5070": 6.5, "RTX 5070 TI": 8.0, "RTX 5080": 9.0, "RTX 5090": 11.8,
   "RX 460": 1.5, "RX 470": 1.9, "RX 480": 2.1, "RX 550": 1.2, "RX 5500": 2.4, "RX 5500 XT": 2.6, "RX 560": 1.5, "RX 5600": 2.8, "RX 5600 XT": 3.0, "RX 570": 2.1, "RX 5700": 3.4, "RX 5700 XT": 3.6, "RX 580": 2.2, "RX 580 2048SP": 2.0, "RX 590": 2.4, "RX 6400": 2.0, "RX 6500 XT": 2.3, "RX 6600": 3.3, "RX 6600 XT": 3.6, "RX 6650 XT": 3.8, "RX 7600": 3.6, "RX 7600 XT": 3.9, "RX 7700 XT": 4.8, "RX 7800 XT": 5.6, "RX 7900 GRE": 6.2, "RX 7900 XT": 7.0, "RX 7900 XTX": 7.7, "RX 9060 XT": 4.5, "RX 9070": 6.8, "RX 9070 XT": 7.5,
-  "ARC A380": 2.2, "ARC A750": 3.2, "ARC A770": 3.7, "ARC B570": 3.3, "ARC B580": 3.9
+  "ARC A380": 2.2, "ARC A750": 3.2, "ARC A770": 3.7, "ARC B570": 3.3, "ARC B580": 3.9,
+  "GTX 1050": 1.3,
+  "GTX 1050 TI": 1.6,
+  "GTX 1060": 2.4,
+  "GTX 1060 3GB": 2.2,
+  "GTX 1060 6GB": 2.4,
+  "GTX 1070": 3.0,
+  "GTX 1070 TI": 3.3,
+  "GTX 1080": 3.5,
+  "GTX 1080 TI": 4.3,
+  "GT 1030": 0.8,
+  "RTX 2080 SUPER": 4.6,
+  "RX 6700": 4.1,
+  "RX 6700 XT": 4.7,
+  "RX 6750 XT": 4.9,
+  "RX 6800": 5.4,
+  "RX 6800 XT": 5.7,
+  "RX 6900 XT": 6.1,
+  "RX 6950 XT": 6.4,
+  "RX VEGA 56": 3.0,
+  "RX VEGA 64": 3.4
 };
 
 const CPU_TIERS = {
@@ -604,7 +625,81 @@ const CPU_TIERS = {
   "CORE ULTRA 9 285": 8.0,
   "CORE ULTRA 9 285F": 7.9,
   "CORE ULTRA 9 285K": 8.1,
-  "CORE ULTRA 9 285KF": 8.0
+  "CORE ULTRA 9 285KF": 8.0,
+  "RYZEN 3 1200": 2.0,
+  "RYZEN 3 1300X": 2.3,
+  "RYZEN 5 1400": 2.7,
+  "RYZEN 5 1500X": 3.0,
+  "RYZEN 5 1600": 3.4,
+  "RYZEN 5 1600X": 3.6,
+  "RYZEN 7 1700": 3.8,
+  "RYZEN 7 1700X": 3.9,
+  "RYZEN 7 1800X": 4.1,
+  "RYZEN 3 2200G": 2.6,
+  "RYZEN 5 2400G": 3.0,
+  "RYZEN 3 2300X": 2.9,
+  "RYZEN 5 2600": 4.0,
+  "RYZEN 5 2600X": 4.2,
+  "RYZEN 7 2700": 4.3,
+  "RYZEN 7 2700X": 4.5,
+  "RYZEN 3 3100": 3.6,
+  "RYZEN 3 3300X": 4.2,
+  "RYZEN 3 3200G": 2.8,
+  "RYZEN 5 3400G": 3.2,
+  "RYZEN 5 3500": 4.3,
+  "RYZEN 5 3500X": 4.5,
+  "RYZEN 5 3600": 4.9,
+  "RYZEN 5 3600X": 5.0,
+  "RYZEN 5 3600XT": 5.1,
+  "RYZEN 7 3700X": 5.2,
+  "RYZEN 7 3800X": 5.4,
+  "RYZEN 7 3800XT": 5.5,
+  "RYZEN 9 3900X": 5.8,
+  "RYZEN 9 3900XT": 5.9,
+  "RYZEN 9 3950X": 6.2,
+  "RYZEN 5 4500": 4.7,
+  "RYZEN 5 4600G": 4.6,
+  "RYZEN 5 5500": 5.1,
+  "RYZEN 5 5600G": 5.0,
+  "RYZEN 5 5600": 5.3,
+  "RYZEN 5 5600X": 5.4,
+  "RYZEN 7 5700G": 5.3,
+  "RYZEN 7 5700X": 5.9,
+  "RYZEN 7 5700X3D": 6.6,
+  "RYZEN 7 5800X": 6.1,
+  "RYZEN 7 5800X3D": 6.9,
+  "RYZEN 9 5900X": 6.7,
+  "RYZEN 9 5950X": 7.0,
+  "ATHLON 200GE": 1.5,
+  "ATHLON 240GE": 1.7,
+  "ATHLON 3000G": 1.6,
+  "RYZEN 5 7500F": 6.3,
+  "RYZEN 5 7600": 6.5,
+  "RYZEN 5 7600X": 6.7,
+  "RYZEN 7 7700": 7.0,
+  "RYZEN 7 7700X": 7.2,
+  "RYZEN 7 7800X3D": 8.3,
+  "RYZEN 9 7900": 7.4,
+  "RYZEN 9 7900X": 7.6,
+  "RYZEN 9 7900X3D": 8.0,
+  "RYZEN 9 7950X": 8.0,
+  "RYZEN 9 7950X3D": 8.6,
+  "RYZEN 5 8400F": 6.0,
+  "RYZEN 5 8500G": 5.8,
+  "RYZEN 5 8600G": 6.3,
+  "RYZEN 7 8700F": 6.9,
+  "RYZEN 7 8700G": 7.0,
+  "RYZEN 5 9600X": 7.0,
+  "RYZEN 7 9700X": 7.5,
+  "RYZEN 7 9800X3D": 9.0,
+  "RYZEN 9 9900X": 8.0,
+  "RYZEN 9 9950X": 8.5,
+  "RYZEN 9 9950X3D": 9.0,
+  "FX-4300": 1.0,
+  "FX-6300": 1.3,
+  "FX-8320": 1.7,
+  "FX-8350": 1.8,
+  "FX-9590": 2.0
 };
 
 const CPU_SOCKETS = {
@@ -798,7 +893,81 @@ const CPU_SOCKETS = {
   "CORE ULTRA 9 285": "LGA1851",
   "CORE ULTRA 9 285F": "LGA1851",
   "CORE ULTRA 9 285K": "LGA1851",
-  "CORE ULTRA 9 285KF": "LGA1851"
+  "CORE ULTRA 9 285KF": "LGA1851",
+  "RYZEN 3 1200": "AM4",
+  "RYZEN 3 1300X": "AM4",
+  "RYZEN 5 1400": "AM4",
+  "RYZEN 5 1500X": "AM4",
+  "RYZEN 5 1600": "AM4",
+  "RYZEN 5 1600X": "AM4",
+  "RYZEN 7 1700": "AM4",
+  "RYZEN 7 1700X": "AM4",
+  "RYZEN 7 1800X": "AM4",
+  "RYZEN 3 2200G": "AM4",
+  "RYZEN 5 2400G": "AM4",
+  "RYZEN 3 2300X": "AM4",
+  "RYZEN 5 2600": "AM4",
+  "RYZEN 5 2600X": "AM4",
+  "RYZEN 7 2700": "AM4",
+  "RYZEN 7 2700X": "AM4",
+  "RYZEN 3 3100": "AM4",
+  "RYZEN 3 3300X": "AM4",
+  "RYZEN 3 3200G": "AM4",
+  "RYZEN 5 3400G": "AM4",
+  "RYZEN 5 3500": "AM4",
+  "RYZEN 5 3500X": "AM4",
+  "RYZEN 5 3600": "AM4",
+  "RYZEN 5 3600X": "AM4",
+  "RYZEN 5 3600XT": "AM4",
+  "RYZEN 7 3700X": "AM4",
+  "RYZEN 7 3800X": "AM4",
+  "RYZEN 7 3800XT": "AM4",
+  "RYZEN 9 3900X": "AM4",
+  "RYZEN 9 3900XT": "AM4",
+  "RYZEN 9 3950X": "AM4",
+  "RYZEN 5 4500": "AM4",
+  "RYZEN 5 4600G": "AM4",
+  "RYZEN 5 5500": "AM4",
+  "RYZEN 5 5600G": "AM4",
+  "RYZEN 5 5600": "AM4",
+  "RYZEN 5 5600X": "AM4",
+  "RYZEN 7 5700G": "AM4",
+  "RYZEN 7 5700X": "AM4",
+  "RYZEN 7 5700X3D": "AM4",
+  "RYZEN 7 5800X": "AM4",
+  "RYZEN 7 5800X3D": "AM4",
+  "RYZEN 9 5900X": "AM4",
+  "RYZEN 9 5950X": "AM4",
+  "ATHLON 200GE": "AM4",
+  "ATHLON 240GE": "AM4",
+  "ATHLON 3000G": "AM4",
+  "RYZEN 5 7500F": "AM5",
+  "RYZEN 5 7600": "AM5",
+  "RYZEN 5 7600X": "AM5",
+  "RYZEN 7 7700": "AM5",
+  "RYZEN 7 7700X": "AM5",
+  "RYZEN 7 7800X3D": "AM5",
+  "RYZEN 9 7900": "AM5",
+  "RYZEN 9 7900X": "AM5",
+  "RYZEN 9 7900X3D": "AM5",
+  "RYZEN 9 7950X": "AM5",
+  "RYZEN 9 7950X3D": "AM5",
+  "RYZEN 5 8400F": "AM5",
+  "RYZEN 5 8500G": "AM5",
+  "RYZEN 5 8600G": "AM5",
+  "RYZEN 7 8700F": "AM5",
+  "RYZEN 7 8700G": "AM5",
+  "RYZEN 5 9600X": "AM5",
+  "RYZEN 7 9700X": "AM5",
+  "RYZEN 7 9800X3D": "AM5",
+  "RYZEN 9 9900X": "AM5",
+  "RYZEN 9 9950X": "AM5",
+  "RYZEN 9 9950X3D": "AM5",
+  "FX-4300": "AM3+",
+  "FX-6300": "AM3+",
+  "FX-8320": "AM3+",
+  "FX-8350": "AM3+",
+  "FX-9590": "AM3+"
 };
 
 const SOCKET_LABELS = {
@@ -810,7 +979,9 @@ const SOCKET_LABELS = {
   "LGA1851": "Intel LGA1851",
   "LGA2066": "Intel LGA2066",
   "AM5": "AMD AM5",
-  "AM4": "AMD AM4"
+  "AM4": "AMD AM4",
+  "AM3+": "AMD AM3+",
+  "LGA2011": "Intel LGA2011"
 };
 
 const CPU_LIST = [
@@ -1004,7 +1175,81 @@ const CPU_LIST = [
   "Intel Core i9-9900",
   "Intel Core i9-9900K",
   "Intel Core i9-9900KF",
-  "Intel Core i9-9900X"
+  "Intel Core i9-9900X",
+  "AMD Ryzen 3 1200",
+  "AMD Ryzen 3 1300X",
+  "AMD Ryzen 5 1400",
+  "AMD Ryzen 5 1500X",
+  "AMD Ryzen 5 1600",
+  "AMD Ryzen 5 1600X",
+  "AMD Ryzen 7 1700",
+  "AMD Ryzen 7 1700X",
+  "AMD Ryzen 7 1800X",
+  "AMD Ryzen 3 2200G",
+  "AMD Ryzen 5 2400G",
+  "AMD Ryzen 3 2300X",
+  "AMD Ryzen 5 2600",
+  "AMD Ryzen 5 2600X",
+  "AMD Ryzen 7 2700",
+  "AMD Ryzen 7 2700X",
+  "AMD Ryzen 3 3100",
+  "AMD Ryzen 3 3300X",
+  "AMD Ryzen 3 3200G",
+  "AMD Ryzen 5 3400G",
+  "AMD Ryzen 5 3500",
+  "AMD Ryzen 5 3500X",
+  "AMD Ryzen 5 3600",
+  "AMD Ryzen 5 3600X",
+  "AMD Ryzen 5 3600Xt",
+  "AMD Ryzen 7 3700X",
+  "AMD Ryzen 7 3800X",
+  "AMD Ryzen 7 3800Xt",
+  "AMD Ryzen 9 3900X",
+  "AMD Ryzen 9 3900Xt",
+  "AMD Ryzen 9 3950X",
+  "AMD Ryzen 5 4500",
+  "AMD Ryzen 5 4600G",
+  "AMD Ryzen 5 5500",
+  "AMD Ryzen 5 5600G",
+  "AMD Ryzen 5 5600",
+  "AMD Ryzen 5 5600X",
+  "AMD Ryzen 7 5700G",
+  "AMD Ryzen 7 5700X",
+  "AMD Ryzen 7 5700X3D",
+  "AMD Ryzen 7 5800X",
+  "AMD Ryzen 7 5800X3D",
+  "AMD Ryzen 9 5900X",
+  "AMD Ryzen 9 5950X",
+  "AMD Athlon 200Ge",
+  "AMD Athlon 240Ge",
+  "AMD Athlon 3000G",
+  "AMD Ryzen 5 7500F",
+  "AMD Ryzen 5 7600",
+  "AMD Ryzen 5 7600X",
+  "AMD Ryzen 7 7700",
+  "AMD Ryzen 7 7700X",
+  "AMD Ryzen 7 7800X3D",
+  "AMD Ryzen 9 7900",
+  "AMD Ryzen 9 7900X",
+  "AMD Ryzen 9 7900X3D",
+  "AMD Ryzen 9 7950X",
+  "AMD Ryzen 9 7950X3D",
+  "AMD Ryzen 5 8400F",
+  "AMD Ryzen 5 8500G",
+  "AMD Ryzen 5 8600G",
+  "AMD Ryzen 7 8700F",
+  "AMD Ryzen 7 8700G",
+  "AMD Ryzen 5 9600X",
+  "AMD Ryzen 7 9700X",
+  "AMD Ryzen 7 9800X3D",
+  "AMD Ryzen 9 9900X",
+  "AMD Ryzen 9 9950X",
+  "AMD Ryzen 9 9950X3D",
+  "AMD FX-4300",
+  "AMD FX-6300",
+  "AMD FX-8320",
+  "AMD FX-8350",
+  "AMD FX-9590"
 ];
 
 const GPU_LIST = [
@@ -1109,7 +1354,18 @@ const GPU_LIST = [
   "RX 7900 XTX",
   "RX 9060 XT",
   "RX 9070",
-  "RX 9070 XT"
+  "RX 9070 XT",
+  "GT 1030",
+  "RTX 2080 SUPER",
+  "RX 6700",
+  "RX 6700 XT",
+  "RX 6750 XT",
+  "RX 6800",
+  "RX 6800 XT",
+  "RX 6900 XT",
+  "RX 6950 XT",
+  "RX VEGA 56",
+  "RX VEGA 64"
 ];
 
 const MOBO_DB = {
@@ -2259,8 +2515,8 @@ const USECASE_REQUIREMENTS = {
 };
 
 const GAMES = [
-  { name: "Fortnite", gpuReq1080: 2.0, cpuReq: 3.0 },
-  { name: "Valorant", gpuReq1080: 1.0, cpuReq: 2.5 },
+  { name: "Fortnite", gpuReq1080: 1.3, cpuReq: 1.7 },
+  { name: "Valorant", gpuReq1080: 1.0, cpuReq: 0.9 },
   { name: "Rocket League", gpuReq1080: 1.2, cpuReq: 2.0 },
   { name: "Minecraft (with shaders)", gpuReq1080: 2.5, cpuReq: 4.0 },
   { name: "GTA V", gpuReq1080: 2.0, cpuReq: 3.0 },
@@ -2268,7 +2524,7 @@ const GAMES = [
   { name: "Call of Duty: Warzone", gpuReq1080: 4.0, cpuReq: 5.0 },
   { name: "Elden Ring", gpuReq1080: 3.0, cpuReq: 3.5 },
   { name: "Red Dead Redemption 2", gpuReq1080: 4.5, cpuReq: 4.0 },
-  { name: "Cyberpunk 2077", gpuReq1080: 5.0, cpuReq: 4.5 },
+  { name: "Cyberpunk 2077", gpuReq1080: 4.0, cpuReq: 4.5 },
   { name: "Black Myth: Wukong", gpuReq1080: 6.5, cpuReq: 5.0 }
 ];
 
@@ -2370,7 +2626,7 @@ function updatePreview(kind, raw, tier) {
   const brand = detectBrand(raw, kind);
   const icon = kind === "cpu" ? chipIcon(brand.color) : kind === "gpu" ? gpuIcon(brand.color) : moboIcon(brand.color);
   const badge = brand.name ? `<span class="badge" style="background:${brand.color}22;color:${brand.color}">${brand.name}</span>` : "";
-  el.innerHTML = `${icon}<span>${raw}</span>${badge}`;
+  el.innerHTML = `${icon}<span>${esc(raw)}</span>${badge}`;
   el.classList.add("show");
 }
 
@@ -2381,11 +2637,13 @@ function updatePreview(kind, raw, tier) {
 // resolves to "RTX 4070 TI" rather than the shorter "RTX 4070".
 
 function normalize(str) { return str.toUpperCase().replace(/\s+/g, " ").trim(); }
-function compact(str) { return str.replace(/[\s-]/g, ""); }
+function compact(str) { return str.toUpperCase().replace(/[\s-]/g, ""); }
+function esc(str) { return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 function bestKeyMatch(raw, keys) {
   if (!raw) return null;
   const input = compact(normalize(raw));
+  if (!input) return null;
   for (const k of keys) {
     if (compact(k) === input) return k;
   }
@@ -2408,8 +2666,8 @@ function suggestUpgrades(currentTier, table) {
 
 function estCpuWatts(tier) { if (tier === null) return 90; return Math.round(65 + (tier - 2) * 32.4); }
 function estGpuWatts(tier) { if (tier === null) return 120; return Math.round(75 + (tier - 1.5) * 46.9); }
-function cpuPrice(tier) { if (tier === null) return 0; return Math.round((30 + tier * 55) / 5) * 5; }
-function gpuPrice(tier) { if (tier === null) return 0; return Math.round((60 + Math.pow(tier, 1.7) * 23) / 5) * 5; }
+function cpuPrice(tier) { if (tier === null) return 0; return Math.round((12 * Math.pow(tier, 1.65)) / 5) * 5; }
+function gpuPrice(tier) { if (tier === null) return 0; return Math.round((40 + Math.pow(tier, 1.75) * 20) / 5) * 5; }
 
 function psuShortfall(cpuTierVal, gpuTierVal, currentPsu) {
   if (!currentPsu || currentPsu === "notsure") return null;
@@ -2488,7 +2746,7 @@ function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn) {
       const brand = detectBrand(m, kind);
       const item = document.createElement("div");
       item.className = "ac-item";
-      item.innerHTML = `<span class="ac-dot" style="background:${brand.color}"></span><span>${m}</span>`;
+      item.innerHTML = `<span class="ac-dot" style="background:${brand.color}"></span><span>${esc(m)}</span>`;
       item.addEventListener("mousedown", (e) => {
         e.preventDefault();
         input.value = m;
@@ -2561,13 +2819,15 @@ function analyzePC() {
       } catch (e) {
         loading.classList.remove("show");
         results.style.display = "block";
-        results.innerHTML = "<pre style='color:#e2665a;background:#1a1415;padding:12px;border-left:3px solid #e2665a;white-space:pre-wrap;font-family:monospace;font-size:13px;'>renderResults error: " + e.message + "\n\n" + e.stack + "</pre>";
+        console.error(e);
+        results.innerHTML = "<div style='color:#e2665a;background:#1a1415;padding:14px;border-left:3px solid #e2665a;'>Something went wrong while analyzing that. Please check the parts you entered and try again — if it keeps happening, let us know.</div>";
       }
     }, 550);
   } catch (e) {
     loading.classList.remove("show");
     results.style.display = "block";
-    results.innerHTML = "<pre style='color:#e2665a;background:#1a1415;padding:12px;border-left:3px solid #e2665a;white-space:pre-wrap;font-family:monospace;font-size:13px;'>analyzePC error: " + e.message + "\n\n" + e.stack + "</pre>";
+    console.error(e);
+    results.innerHTML = "<div style='color:#e2665a;background:#1a1415;padding:14px;border-left:3px solid #e2665a;'>Something went wrong while analyzing that. Please check the parts you entered and try again — if it keeps happening, let us know.</div>";
   }
 }
 
@@ -2585,6 +2845,24 @@ function renderResults(inputs) {
   let scorePenalty = 0;
   let scoreBonus = 0;
 
+  if (cpuTier === null && gpuTier === null) {
+    const box = document.createElement("div");
+    box.className = "top-fix";
+    const title = document.createElement("div");
+    title.className = "top-fix-title";
+    title.textContent = "We couldn't analyze that yet";
+    box.appendChild(title);
+    const lines = [];
+    if (!cpuInput && !gpuInput) lines.push("Enter at least a CPU or a GPU to get a score.");
+    if (cpuInput && cpuTier === null) lines.push(`We don't recognize the CPU "${cpuInput}". Try picking one from the suggestions as you type (e.g. "Ryzen 5 5600" or "Core i5-12400").`);
+    if (gpuInput && gpuTier === null) lines.push(`We don't recognize the GPU "${gpuInput}". Try picking one from the suggestions as you type (e.g. "GTX 1060" or "RX 6600").`);
+    lines.push("Not sure what you have? Use the \"how to find your specs\" tip near the form.");
+    lines.forEach(t => { const d = document.createElement("div"); d.className = "item"; d.textContent = t; box.appendChild(d); });
+    results.appendChild(box);
+    setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return;
+  }
+
   // ---- RAM ----
   if (ram <= 8) {
     recs.push({ text: "Upgrade RAM to 16GB. 8GB is a real bottleneck for modern games and multitasking, and it's usually the cheapest upgrade you can make.", type: "priority" });
@@ -2599,10 +2877,14 @@ function renderResults(inputs) {
   // ---- CPU vs GPU bottleneck ----
   if (cpuTier !== null && gpuTier !== null) {
     const diff = gpuTier - cpuTier;
-    if (diff > 1.5) {
+    const resNow = RES_FROM_USECASE[usecase];
+    // Higher resolutions lean on the GPU, so a weaker CPU matters less there.
+    const cpuBoundAt = { "1080p": 1.2, "1440p": 1.8, "4k": 3.5 }[resNow];
+    const gpuBoundAt = { "1080p": 2.0, "1440p": 1.7, "4k": 1.3 }[resNow];
+    if (diff > cpuBoundAt) {
       const cpuSuggestions = suggestUpgrades(cpuTier, CPU_UPGRADES);
       recs.push({
-        text: `Your GPU (${gpuInput}) is noticeably stronger than your CPU (${cpuInput}). The CPU is likely holding back your GPU's performance — a CPU upgrade would give the biggest gains.`,
+        text: `Your GPU (${gpuInput}) is noticeably stronger than your CPU (${cpuInput}). The CPU is likely holding back your GPU's performance at ${RES_LABELS[resNow]} — a CPU upgrade would give the biggest gains.`,
         type: "priority",
         suggestions: cpuSuggestions
       });
@@ -2616,7 +2898,7 @@ function renderResults(inputs) {
           });
         }
       }
-    } else if (diff < -1.5) {
+    } else if (diff < -gpuBoundAt) {
       const gpuSuggestions = suggestUpgrades(gpuTier, GPU_UPGRADES);
       recs.push({
         text: `Your CPU (${cpuInput}) is noticeably stronger than your GPU (${gpuInput}). The GPU is your main bottleneck for gaming performance — a GPU upgrade would give the biggest gains.`,
@@ -2653,9 +2935,13 @@ function renderResults(inputs) {
       recs.push({ text: `Your setup meets what's typically needed for ${req.label}.`, type: "good" });
       scoreBonus += 4;
     } else {
+      const ucSuggestions = [];
+      if (gpuTier !== null && gpuTier < req.gpu) ucSuggestions.push(...suggestUpgrades(gpuTier, GPU_UPGRADES).filter(u => u.minTier >= req.gpu).slice(0, 2));
+      if (cpuTier !== null && cpuTier < req.cpu) ucSuggestions.push(...suggestUpgrades(cpuTier, CPU_UPGRADES).filter(u => u.minTier >= req.cpu).slice(0, 2));
       recs.push({
-        text: `For ${req.label}, your ${shortfalls.join(" and ")} ${shortfalls.length > 1 ? "are" : "is"} below what's typically recommended. Consider dropping to a lower resolution/settings, or upgrading the part(s) above.`,
-        type: "warn"
+        text: `For ${req.label}, your ${shortfalls.join(" and ")} ${shortfalls.length > 1 ? "are" : "is"} below what's typically recommended. Consider dropping to a lower resolution/settings, or upgrading the part(s) below.`,
+        type: "priority",
+        suggestions: ucSuggestions
       });
       scorePenalty += 6;
     }
@@ -2746,7 +3032,9 @@ function renderResults(inputs) {
   }
 
   // ---- Overall score + breakdown ----
-  const baseTierScore = ((cpuTier || 0) + (gpuTier || 0)) / 2 * 10;
+  const knownTiers = [cpuTier, gpuTier].filter(t => t !== null);
+  const baseTierScore = knownTiers.reduce((a, b) => a + b, 0) / knownTiers.length * 10;
+  if (knownTiers.length < 2) recs.push({ text: "Your score is based only on the part we recognized — enter and pick both a CPU and a GPU for the full picture.", type: "" });
   let score = Math.round(baseTierScore + scoreBonus - scorePenalty);
   score = Math.max(0, Math.min(100, score));
 
@@ -2773,10 +3061,25 @@ function renderResults(inputs) {
       <div class="meter-track"><div class="meter-fill" style="width:${s.val}%;background:${s.val >= 70 ? "var(--signal)" : s.val >= 45 ? "var(--warn)" : "var(--alert)"}"></div></div>
     </div>`).join("");
 
-  const topPriorities = recs.filter(r => r.type === "priority").slice(0, 3);
-  const topHtml = topPriorities.length
-    ? `<div class="top-fix"><div class="top-fix-title">Top things to fix</div>${topPriorities.map((r, i) => `<div class="item">${i + 1}. ${r.text}</div>`).join("")}</div>`
-    : `<div class="top-fix" style="border-left-color:var(--signal);"><div class="top-fix-title" style="color:var(--signal);">Top things to fix</div><div class="item">No major issues found — nice setup.</div></div>`;
+  let topList = recs.filter(r => r.type === "priority").slice(0, 3);
+  let topTitle = "Top things to fix";
+  let topColor = "";
+  let topEmpty = "";
+  if (!topList.length) {
+    if (score >= 60) {
+      topEmpty = "No major issues found — nice setup.";
+      topColor = "signal";
+    } else {
+      topList = recs.filter(r => r.type === "warn").slice(0, 2);
+      topTitle = "Worth looking at";
+      if (!topList.length) topEmpty = "No single urgent fix — your score is mostly held back by the age/tier of the parts themselves. The planner below shows what it would take to hit a target FPS.";
+    }
+  }
+  const topHtml = topList.length
+    ? `<div class="top-fix"><div class="top-fix-title">${topTitle}</div>${topList.map((r, i) => `<div class="item">${i + 1}. ${esc(r.text)}</div>`).join("")}</div>`
+    : topColor
+      ? `<div class="top-fix" style="border-left-color:var(--signal);"><div class="top-fix-title" style="color:var(--signal);">Top things to fix</div><div class="item">${topEmpty}</div></div>`
+      : `<div class="top-fix"><div class="top-fix-title">${topTitle}</div><div class="item">${topEmpty}</div></div>`;
 
   const scoreBlock = document.createElement("div");
   scoreBlock.innerHTML = `
@@ -2842,14 +3145,14 @@ function renderResults(inputs) {
   const bv = estimateBuildValue(inputs, cpuTier, gpuTier, moboInfo);
   const bvBlock = document.createElement("div");
   bvBlock.className = "section-block";
-  const bvRows = bv.items.map(i => `<div class="v-row"><span>${i.label}</span><span>$${i.price}</span></div>`).join("");
+  const bvRows = bv.items.map(i => `<div class="v-row"><span>${esc(i.label)}</span><span>$${i.price}</span></div>`).join("");
   bvBlock.innerHTML = `
     <div class="section-title">Estimated build value</div>
     <div class="value-list">
       ${bvRows}
       <div class="v-total"><span>Total</span><span>$${bv.total}</span></div>
     </div>
-    <div class="bv-note">Rough estimate based on typical current prices — actual value varies by condition, deals, and timing.</div>
+    <div class="bv-note">Very rough ballpark (formula-based, not a live price quote) — real prices vary a lot by condition, used vs. new, and timing.</div>
   `;
   results.appendChild(bvBlock);
 
@@ -2950,139 +3253,6 @@ function renderResults(inputs) {
   setTimeout(() => {
     scoreBlock.scrollIntoView({ behavior: "smooth", block: "start" });
   }, 60);
-}
-
-// ================= Live-ish price trend chart =================
-// Simulated market index (random walk seeded on load, then ticks every
-// few seconds) — see the note under the chart for why this isn't wired
-// to real retail data.
-
-const TREND_SERIES = [
-  { key: "gpu", label: "GPU", color: "#e2665a", base: 100, vol: 2.4, drift: -0.035 },
-  { key: "cpu", label: "CPU", color: "#cf8a4f", base: 100, vol: 1.1, drift: -0.018 },
-  { key: "ram", label: "RAM", color: "#7fd1a0", base: 100, vol: 3.2, drift: 0.01 },
-  { key: "ssd", label: "SSD/NVMe", color: "#8fb3ff", base: 100, vol: 1.6, drift: -0.05 }
-];
-const TREND_LEN = 36;
-const trendData = {};
-const trendActive = {};
-let trendSecsAgo = 0;
-
-function seedTrend() {
-  TREND_SERIES.forEach(s => {
-    let v = s.base;
-    const arr = [];
-    for (let i = 0; i < TREND_LEN; i++) {
-      v += (Math.random() - 0.5) * s.vol + s.drift;
-      v = Math.max(20, v);
-      arr.push(v);
-    }
-    trendData[s.key] = arr;
-    trendActive[s.key] = true;
-  });
-}
-
-function tickTrend() {
-  TREND_SERIES.forEach(s => {
-    const arr = trendData[s.key];
-    let v = arr[arr.length - 1] + (Math.random() - 0.5) * s.vol + s.drift;
-    v = Math.max(20, v);
-    arr.push(v);
-    if (arr.length > TREND_LEN) arr.shift();
-  });
-  drawTrend();
-  trendSecsAgo = 0;
-  const el = document.getElementById("trend-updated");
-  if (el) el.textContent = "updated just now";
-}
-
-function drawGrid() {
-  const grid = document.getElementById("trend-grid");
-  if (!grid) return;
-  const W = 640, H = 210, rows = 4;
-  let html = "";
-  for (let i = 0; i <= rows; i++) {
-    const y = (H / rows) * i;
-    html += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)" stroke-width="1" opacity="0.5"/>`;
-  }
-  grid.innerHTML = html;
-}
-
-function drawTrend() {
-  const linesG = document.getElementById("trend-lines");
-  const dotsG = document.getElementById("trend-dots");
-  linesG.innerHTML = ""; dotsG.innerHTML = "";
-  const W = 640, H = 210, pad = 8;
-
-  let allVals = [];
-  TREND_SERIES.forEach(s => { if (trendActive[s.key]) allVals = allVals.concat(trendData[s.key]); });
-  if (allVals.length === 0) allVals = [0, 100];
-  const min = Math.min(...allVals), max = Math.max(...allVals);
-  const range = (max - min) || 1;
-
-  TREND_SERIES.forEach(s => {
-    const arr = trendData[s.key];
-    const pts = arr.map((v, i) => {
-      const x = pad + (i / (TREND_LEN - 1)) * (W - pad * 2);
-      const y = H - pad - ((v - min) / range) * (H - pad * 2);
-      return x.toFixed(1) + "," + y.toFixed(1);
-    }).join(" ");
-
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    line.setAttribute("points", pts);
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", s.color);
-    line.setAttribute("stroke-width", "2");
-    line.setAttribute("filter", "url(#trend-glow)");
-    line.style.opacity = trendActive[s.key] ? "0.95" : "0.08";
-    linesG.appendChild(line);
-
-    const lastIdx = arr.length - 1;
-    const lx = pad + (lastIdx / (TREND_LEN - 1)) * (W - pad * 2);
-    const ly = H - pad - ((arr[lastIdx] - min) / range) * (H - pad * 2);
-    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    dot.setAttribute("cx", lx); dot.setAttribute("cy", ly); dot.setAttribute("r", "3.5");
-    dot.setAttribute("fill", s.color);
-    dot.style.opacity = trendActive[s.key] ? "1" : "0.1";
-    dotsG.appendChild(dot);
-  });
-
-  updateTrendLegend();
-}
-
-function updateTrendLegend() {
-  const wrap = document.getElementById("trend-legend");
-  wrap.innerHTML = TREND_SERIES.map(s => {
-    const arr = trendData[s.key];
-    const cur = arr[arr.length - 1];
-    const prev = arr.length > 1 ? arr[arr.length - 2] : cur;
-    const pct = prev ? ((cur - prev) / prev) * 100 : 0;
-    const sign = pct >= 0 ? "+" : "";
-    const dirColor = pct >= 0 ? "var(--alert)" : "var(--signal)";
-    return `<button type="button" class="legend-chip${trendActive[s.key] ? " active" : ""}" data-key="${s.key}" style="--chip-color:${s.color}">
-      <span class="chip-dot"></span><span>${s.label}</span><span class="chip-delta" style="color:${dirColor}">${sign}${pct.toFixed(1)}%</span>
-    </button>`;
-  }).join("");
-  wrap.querySelectorAll(".legend-chip").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const k = btn.dataset.key;
-      trendActive[k] = !trendActive[k];
-      drawTrend();
-    });
-  });
-}
-
-const trendEl = document.getElementById("trend-grid");
-if (trendEl) {
-  drawGrid();
-  seedTrend();
-  drawTrend();
-  setInterval(tickTrend, 3000);
-  setInterval(() => {
-    trendSecsAgo++;
-    const el = document.getElementById("trend-updated");
-    if (el && trendSecsAgo > 0) el.textContent = "updated " + trendSecsAgo + "s ago";
-  }, 1000);
 }
 </script>
 
