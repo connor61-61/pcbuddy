@@ -350,13 +350,80 @@
   @media (min-width: 1350px){
     .score-block{ display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 24px; align-items: center; }
     .score-block > *{ grid-column: 1 / -1; }
-    .score-block > .gauge-block{ grid-column: 1; }
-    .score-block > .bn{ grid-column: 2; margin-top: 0; }
+
     .results-panel{ min-height: calc(100vh - 140px); padding: 26px 34px 34px; margin-bottom: 0; }
     .chassis-head{ margin-bottom: 16px; }
     .sticky-sum{ display: none; }
   }
   @media (min-width: 1100px) and (max-height: 640px){ #form-panel{ position: static; max-height: none; overflow: visible; } #form-panel button.analyze{ position: static; box-shadow: none; } }
+  /* --- beginner-friendly form --- */
+  .step{ margin-top: 20px; }
+  .stepnum{ display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--copper); color: #0a0d0a; font: 700 12px 'IBM Plex Mono', monospace; margin-right: 9px; vertical-align: 1px; }
+  html[data-theme="light"] .stepnum{ color: #fff; }
+  details.findparts{ margin-top: 12px; }
+  details.more{ margin-top: 22px; border: 1px dashed var(--line); padding: 0; }
+  details.more > summary{ cursor: pointer; padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--text); list-style: none; }
+  details.more > summary::-webkit-details-marker{ display: none; }
+  details.more > summary::before{ content: "+"; display: inline-block; width: 18px; color: var(--copper); font-weight: 700; }
+  details.more[open] > summary::before{ content: "−"; }
+  details.more > summary .opt{ font-weight: 400; }
+  .more-inner{ padding: 4px 14px 16px; }
+  .more-inner .grid2 + .grid2{ margin-top: 14px; }
+  /* --- welcome --- */
+  .start-here{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--copper); color: var(--copper-bright); font-weight: 600; font-size: 14px; }
+  .start-here .arrow-up{ display: none; }
+  @media (max-width: 1099px){ .start-here .arrow-left{ display: none; } .start-here .arrow-up{ display: inline; } }
+  @media (prefers-reduced-motion: no-preference){ .start-here .arrow-left{ animation: nudgeL 1.4s ease-in-out infinite; } .start-here .arrow-up{ animation: nudgeU 1.4s ease-in-out infinite; } }
+  @keyframes nudgeL{ 50%{ transform: translateX(-5px); } }
+  @keyframes nudgeU{ 50%{ transform: translateY(-4px); } }
+  .welcome-links{ margin-top: 18px; font-size: 14px; color: var(--text-dim); }
+  .welcome-links a{ color: var(--copper); }
+  /* --- boot screen --- */
+  #loading{ display: none; margin-top: 18px; }
+  #loading.show{ display: block; }
+  .boot{ margin: 0; padding: 18px 20px; min-height: 200px; background: #060906; border: 1px solid var(--line); color: var(--signal); font: 13.5px/1.7 'IBM Plex Mono', monospace; white-space: pre-wrap; }
+  html[data-theme="light"] .boot{ background: #10160f; color: #7fd1a0; }
+  .boot .ok{ color: #7fd1a0; } .boot .q{ color: #e3b25f; } .boot .dim{ color: #6f8a77; }
+  .boot .cursor{ display: inline-block; width: 8px; height: 15px; background: currentColor; vertical-align: -2px; animation: blink 0.8s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity: 0; } }
+  /* --- overview top: PC picture + score --- */
+  .ov-top{ display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 8px; }
+  @media (max-width: 900px){ .ov-top{ grid-template-columns: 1fr; } .ov-side{ order: -1; } .pcviz svg{ max-height: 260px; } }
+  .score-block .ov-top{ grid-column: 1 / -1; }
+  .pcviz svg{ width: 100%; height: auto; display: block; max-height: 330px; }
+  .pcviz .case{ fill: rgba(255,255,255,0.015); stroke: var(--line); stroke-width: 2; }
+  .pcviz .board{ fill: rgba(127,209,160,0.03); stroke: var(--line-soft); stroke-width: 1.5; }
+  .pcviz .pp{ opacity: 0; animation: ppIn 0.45s ease forwards; cursor: default; }
+  .pcviz .pp .body{ stroke-width: 2; transition: fill 0.3s, stroke 0.3s; }
+  .pcviz .pp text{ font: 600 11px 'IBM Plex Mono', monospace; pointer-events: none; }
+  .pcviz .pp.good .body{ stroke: var(--signal); fill: rgba(127,209,160,0.10); } .pcviz .pp.good text{ fill: var(--signal); }
+  .pcviz .pp.warn .body{ stroke: var(--warn); fill: rgba(227,178,95,0.12); } .pcviz .pp.warn text{ fill: var(--warn); }
+  .pcviz .pp.bad .body{ stroke: var(--alert); fill: rgba(226,102,90,0.16); } .pcviz .pp.bad text{ fill: var(--alert); }
+  .pcviz .pp.unk .body{ stroke: var(--text-dim); fill: transparent; stroke-dasharray: 4 3; } .pcviz .pp.unk text{ fill: var(--text-dim); }
+  .pcviz .pp.bad{ animation: ppIn 0.45s ease forwards, ppPulse 1.6s ease-in-out 0.6s infinite; }
+  .pcviz .pp.upg .body{ stroke: var(--copper-bright); fill: rgba(232,168,104,0.22); }
+  .pcviz .pp.upg text{ fill: var(--copper-bright); }
+  .pcviz .pp .detail{ stroke-width: 1.2; fill: none; }
+  .pcviz .pp.good .detail{ stroke: var(--signal); } .pcviz .pp.warn .detail{ stroke: var(--warn); } .pcviz .pp.bad .detail{ stroke: var(--alert); } .pcviz .pp.unk .detail{ stroke: var(--text-dim); } .pcviz .pp.upg .detail{ stroke: var(--copper-bright); }
+  @keyframes ppIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
+  @keyframes ppPulse{ 0%, 100%{ filter: drop-shadow(0 0 0 rgba(226,102,90,0)); } 50%{ filter: drop-shadow(0 0 7px rgba(226,102,90,0.85)); } }
+  .pc-legend{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 10px; font-size: 12.5px; }
+  .pc-legend div{ display: flex; gap: 7px; align-items: baseline; color: var(--text-dim); }
+  .pc-legend i{ width: 8px; height: 8px; flex-shrink: 0; display: inline-block; transform: translateY(-1px); }
+  .pc-legend b{ color: var(--text); font-weight: 600; }
+  .ov-score{ display: flex; align-items: center; gap: 18px; }
+  .ov-score .gauge-ring{ width: 118px; height: 118px; }
+  .ov-score .gauge-ring::before{ inset: 11px; }
+  .ov-score .gauge-num{ font-size: 30px; }
+  .ov-label{ font-family: 'Archivo', sans-serif; font-size: 22px; font-weight: 700; }
+  .ov-verdict{ font-size: 15px; color: var(--text); margin-top: 4px; line-height: 1.5; }
+  .ov-side .bn{ margin-top: 16px; }
+  .what-next{ margin-top: 26px; }
+  .what-next .section-title{ font-size: 17px; }
+  details.fine{ margin-top: 16px; }
+  details.fine > summary{ cursor: pointer; color: var(--signal); font-size: 14px; font-weight: 600; }
+  .rigcard-box{ margin-top: 14px; padding: 14px; border: 1px solid var(--line); }
+  .rigcard-box img{ width: 100%; max-width: 640px; display: block; border: 1px solid var(--line); }
   h2.panel-title{ font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 24px; margin: 0 0 6px; }
 </style>
 </head>
@@ -442,141 +509,134 @@
   <main class="chassis" id="form-panel">
     <div class="screws"><span></span><span></span><span></span><span></span></div>
     <h1>What should your PC upgrade next?</h1>
-    <p class="sub">Enter your CPU and GPU — everything else is optional — and get a health score, FPS estimates, and specific upgrade suggestions.</p>
+    <p class="sub">Type your CPU and graphics card — that's all we need. Free, no sign-up.</p>
     <div class="game-banner" id="game-banner" hidden></div>
-    <details class="howcalc" style="margin: 16px 0 0;">
-      <summary>Not sure what parts you have? Click here</summary>
-      <p><strong>Windows:</strong> Press <code>Ctrl+Shift+Esc</code> to open Task Manager, then click the <strong>Performance</strong> tab. Click <strong>CPU</strong> on the left to see your processor name in the top-right corner, and click <strong>GPU</strong> to see your graphics card name. The <strong>Memory</strong> tab shows your installed RAM.</p>
-      <p>For a fuller readout, press <code>Win + R</code>, type <code>dxdiag</code>, and hit Enter — the System tab lists your CPU and RAM, and the Display tab lists your GPU.</p>
-      <p>You can also check <strong>Settings → System → About</strong> for your CPU and RAM at a glance, or open Device Manager and expand <strong>Display adapters</strong> for your GPU.</p>
-      <p><strong>Mac:</strong> Click the Apple menu → <strong>About This Mac</strong> to see your chip and memory. Most Macs use integrated graphics, so there's usually no separate GPU to enter.</p>
+    <div class="step">
+      <label for="cpu"><span class="stepnum">1</span>Your CPU <span class="opt">(processor)</span></label>
+      <div class="field">
+        <input type="text" id="cpu" placeholder="e.g. Ryzen 5 5600 or i5-12400F" autocomplete="off">
+        <div class="autocomplete-list" id="cpu-ac"></div>
+      </div>
+      <div class="preview" id="cpu-preview"></div>
+    </div>
+    <div class="step">
+      <label for="gpu"><span class="stepnum">2</span>Your graphics card <span class="opt">(GPU)</span></label>
+      <div class="field">
+        <input type="text" id="gpu" placeholder="e.g. RTX 3060 or RX 6600" autocomplete="off">
+        <div class="autocomplete-list" id="gpu-ac"></div>
+      </div>
+      <div class="preview" id="gpu-preview"></div>
+      <div class="hint-row"><button type="button" class="link-btn" id="detect-gpu">Detect it automatically</button><span id="detect-status"></span></div>
+    </div>
+    <details class="howcalc findparts">
+      <summary>Don't know your parts? Here's how to find them</summary>
+      <p><strong>Windows:</strong> press <code>Ctrl + Shift + Esc</code> → <strong>Performance</strong> tab. Click <strong>CPU</strong> for your processor name (top right) and <strong>GPU</strong> for your graphics card.</p>
+      <p><strong>Mac:</strong> Apple menu → <strong>About This Mac</strong>. Most Macs have built-in graphics, so there's no separate graphics card to enter.</p>
     </details>
-    <div class="rail-label"><span class="dot"></span><span>Core components</span></div>
-    <div class="grid2 stack">
-      <div>
-        <label for="cpu">CPU</label>
-        <div class="field">
-          <input type="text" id="cpu" placeholder="Start typing a CPU, like Intel Core i7" autocomplete="off">
-          <div class="autocomplete-list" id="cpu-ac"></div>
+    <div class="step">
+      <label for="usecase"><span class="stepnum">3</span>What do you play at?</label>
+      <select id="usecase">
+        <option value="1080p" selected>1080p — most common</option>
+        <option value="1440p">1440p</option>
+        <option value="4k">4K</option>
+        <option value="streaming">Gaming + streaming or recording</option>
+        <option value="productivity">No gaming — everyday use</option>
+      </select>
+    </div>
+    <details class="more" id="more-details">
+      <summary>More details <span class="opt">— optional, makes results more accurate</span></summary>
+      <div class="more-inner">
+        <div class="grid2">
+          <div>
+            <label for="ram">RAM</label>
+            <select id="ram">
+              <option value="8">8GB</option>
+              <option value="16" selected>16GB</option>
+              <option value="32">32GB</option>
+              <option value="64">64GB</option>
+            </select>
+          </div>
+          <div>
+            <label for="settings">Graphics settings</label>
+            <select id="settings">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high" selected>High</option>
+              <option value="ultra">Ultra</option>
+            </select>
+          </div>
         </div>
-        <div class="preview" id="cpu-preview"></div>
-        <div class="hint-row" id="cpu-hint" hidden></div>
-      </div>
-      <div>
-        <label for="gpu">GPU</label>
-        <div class="field">
-          <input type="text" id="gpu" placeholder="Start typing a GPU, like NVIDIA RTX" autocomplete="off">
-          <div class="autocomplete-list" id="gpu-ac"></div>
+        <div class="grid2">
+          <div>
+            <label for="storagetype">Storage</label>
+            <select id="storagetype">
+              <option value="hdd">Hard drive (HDD) only</option>
+              <option value="sata_ssd">SATA SSD</option>
+              <option value="nvme_ssd" selected>NVMe SSD</option>
+            </select>
+          </div>
+          <div>
+            <label for="storagecap">Storage size</label>
+            <select id="storagecap">
+              <option value="128">128GB</option>
+              <option value="256">256GB</option>
+              <option value="512" selected>512GB</option>
+              <option value="1024">1TB</option>
+              <option value="2048">2TB or more</option>
+            </select>
+          </div>
         </div>
-        <div class="preview" id="gpu-preview"></div>
-        <div class="hint-row"><button type="button" class="link-btn" id="detect-gpu">Detect my GPU automatically</button><span id="detect-status"></span></div>
-      </div>
-    </div>
-    <div class="grid2 stack">
-      <div>
-        <label for="ram">RAM</label>
-        <select id="ram">
-          <option value="8">8GB</option>
-          <option value="16" selected>16GB</option>
-          <option value="32">32GB</option>
-          <option value="64">64GB</option>
-        </select>
-      </div>
-      <div>
-        <label for="mobo">Motherboard <span class="opt">(optional)</span></label>
-        <div class="field">
-          <input type="text" id="mobo" placeholder="Start typing a board, like ASUS Z790" autocomplete="off">
-          <div class="autocomplete-list" id="mobo-ac"></div>
+        <div class="grid2">
+          <div>
+            <label for="psu">Power supply</label>
+            <select id="psu">
+              <option value="notsure" selected>Not sure</option>
+              <option value="450">450W</option>
+              <option value="550">550W</option>
+              <option value="650">650W</option>
+              <option value="750">750W</option>
+              <option value="850">850W</option>
+              <option value="1000">1000W+</option>
+            </select>
+          </div>
+          <div>
+            <label for="cooling">CPU cooler</label>
+            <select id="cooling">
+              <option value="notsure" selected>Not sure</option>
+              <option value="stock">Stock (came with the CPU)</option>
+              <option value="air">Aftermarket air cooler</option>
+              <option value="aio">AIO liquid cooler</option>
+            </select>
+          </div>
         </div>
-        <div class="preview" id="mobo-preview"></div>
-        <div class="hint-row">Skip it if you don't know — it barely affects performance. We only use it to check that a CPU fits.</div>
+        <div class="grid2">
+          <div>
+            <label for="hz">Monitor refresh rate</label>
+            <select id="hz">
+              <option value="notsure" selected>Not sure</option>
+              <option value="60">60Hz</option>
+              <option value="75">75Hz</option>
+              <option value="100">100Hz</option>
+              <option value="120">120Hz</option>
+              <option value="144">144Hz</option>
+              <option value="165">165Hz</option>
+              <option value="180">180Hz</option>
+              <option value="240">240Hz</option>
+              <option value="360">360Hz+</option>
+            </select>
+          </div>
+          <div>
+            <label for="mobo">Motherboard</label>
+            <div class="field">
+              <input type="text" id="mobo" placeholder="e.g. MSI B450 Tomahawk" autocomplete="off">
+              <div class="autocomplete-list" id="mobo-ac"></div>
+            </div>
+            <div class="preview" id="mobo-preview"></div>
+          </div>
+        </div>
+        <div class="hint-row">Leave anything on "Not sure" — most PCs already have a power supply and cooler that fit their parts.</div>
       </div>
-    </div>
-    <div class="rail-label"><span class="dot"></span><span>Storage &amp; power</span></div>
-    <div class="grid2">
-      <div>
-        <label for="storagetype">Storage type</label>
-        <select id="storagetype">
-          <option value="hdd">Hard drive (HDD) only</option>
-          <option value="sata_ssd">SATA SSD</option>
-          <option value="nvme_ssd" selected>NVMe SSD</option>
-        </select>
-      </div>
-      <div>
-        <label for="storagecap">Storage capacity</label>
-        <select id="storagecap">
-          <option value="128">128GB</option>
-          <option value="256">256GB</option>
-          <option value="512" selected>512GB</option>
-          <option value="1024">1TB</option>
-          <option value="2048">2TB or more</option>
-        </select>
-      </div>
-    </div>
-    <div class="hint-row" style="margin:20px 0 12px;">Most PCs already have a power supply and cooler that fit their parts, so leave these on "Not sure" if you'd have to open the case to check. We'll tell you what wattage your parts need either way.</div>
-    <div class="grid2">
-      <div>
-        <label for="psu">Power supply <span class="opt">(optional)</span></label>
-        <select id="psu">
-          <option value="notsure" selected>Not sure</option>
-          <option value="450">450W</option>
-          <option value="550">550W</option>
-          <option value="650">650W</option>
-          <option value="750">750W</option>
-          <option value="850">850W</option>
-          <option value="1000">1000W+</option>
-        </select>
-      </div>
-      <div>
-        <label for="cooling">CPU cooler <span class="opt">(optional)</span></label>
-        <select id="cooling">
-          <option value="notsure" selected>Not sure</option>
-          <option value="stock">Stock cooler (came with the CPU)</option>
-          <option value="air">Aftermarket air cooler</option>
-          <option value="aio">AIO liquid cooler</option>
-        </select>
-      </div>
-    </div>
-    <div class="rail-label"><span class="dot"></span><span>Usage</span></div>
-    <div class="grid2">
-      <div>
-        <label for="usecase">What do you mainly use it for?</label>
-        <select id="usecase">
-          <option value="1080p">1080p gaming</option>
-          <option value="1440p" selected>1440p gaming</option>
-          <option value="4k">4K gaming</option>
-          <option value="streaming">Gaming + streaming/recording</option>
-          <option value="productivity">Everyday use / productivity</option>
-        </select>
-      </div>
-      <div>
-        <label for="settings">Graphics settings you play on</label>
-        <select id="settings">
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high" selected>High</option>
-          <option value="ultra">Ultra</option>
-        </select>
-      </div>
-    </div>
-    <div class="grid2">
-      <div>
-        <label for="hz">Monitor refresh rate <span class="opt">(optional)</span></label>
-        <select id="hz">
-          <option value="notsure" selected>Not sure</option>
-          <option value="60">60Hz</option>
-          <option value="75">75Hz</option>
-          <option value="100">100Hz</option>
-          <option value="120">120Hz</option>
-          <option value="144">144Hz</option>
-          <option value="165">165Hz</option>
-          <option value="180">180Hz</option>
-          <option value="240">240Hz</option>
-          <option value="360">360Hz+</option>
-        </select>
-      </div>
-      <div class="hint-row" style="align-self:end;margin:0 0 4px;">Windows: Settings → System → Display → Advanced display shows it.</div>
-    </div>
+    </details>
     <button class="analyze" onclick="analyzePC()">Analyze my PC</button>
   </main>
   <section class="chassis results-panel" id="results-panel">
@@ -588,21 +648,20 @@
       <button type="button" class="tab" role="tab" id="tab-value" aria-controls="panel-value" aria-selected="false">Build value</button>
       <button type="button" class="tab" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false">Compare builds</button>
     </div>
-    <div id="loading"><div class="spinner"></div><span>Analyzing your setup…</span></div>
+    <div id="loading" role="status" aria-live="polite"><pre class="boot" id="boot"></pre></div>
     <div class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
       <div class="welcome" id="welcome">
-        <h2>Your results will show up here</h2>
-        <p class="sub">Enter your CPU and GPU on the left and hit <strong>Analyze my PC</strong>. No sign-up, nothing to install.</p>
-        <button type="button" class="mini-btn" id="try-example" style="margin-top:12px;">Try an example PC (i5-4690 + RTX 2070)</button>
+        <div class="start-here"><span class="arrow-left">←</span><span class="arrow-up">↑</span> Start here: type your CPU and graphics card</div>
+        <h2>Find your PC's weak spot in 10 seconds</h2>
+        <p class="sub">See what's holding your PC back, how many FPS you get in 24 games, and the best upgrade for your money.</p>
+        <button type="button" class="mini-btn" id="try-example" style="margin-top:14px;">Or try an example PC</button>
         <div class="welcome-grid">
-          <div class="welcome-card"><div class="wc-icon" data-icon="cpu"></div><b>Health score &amp; bottleneck</b><p>See which part is holding your PC back, and by how much.</p></div>
-          <div class="welcome-card"><div class="wc-icon" data-icon="gpu"></div><b>FPS in 24 games</b><p>Estimates at your resolution and settings — Fortnite to Cyberpunk.</p></div>
-          <div class="welcome-card"><div class="wc-icon" data-icon="psu"></div><b>Best upgrade for your budget</b><p>Real parts ranked by FPS per dollar, including used cards.</p></div>
-          <div class="welcome-card"><div class="wc-icon" data-icon="mobo"></div><b>Compare two builds</b><p>Torn between two setups? <button type="button" class="link-btn" id="goto-compare">Compare them side by side</button>.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="cpu"></div><b>What's holding you back</b><p>A picture of your PC with the weak part lit up.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="gpu"></div><b>FPS in 24 games</b><p>Fortnite to Cyberpunk, at your resolution.</p></div>
+          <div class="welcome-card"><div class="wc-icon" data-icon="psu"></div><b>Best upgrade for your money</b><p>Real parts and prices, including used deals.</p></div>
         </div>
-        <div class="welcome-card" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><b>🎮 Play while you're here</b><p>Daily Build challenge, Higher or Lower FPS, and Price Is Right for PC parts.</p></div><a class="mini-btn" href="/play/" style="text-decoration:none;">Play now →</a></div>
-        <div class="rail-label"><span class="dot"></span><span>Can my PC run…?</span></div>
-        <div class="chips" id="game-chips"></div>
+        <p class="welcome-links">Also: <button type="button" class="link-btn" id="goto-compare">Compare two builds</button> · <a href="/play/">Play PC games</a> · <a href="/games/">Can my PC run…?</a></p>
+        <div id="game-chips" hidden></div>
       </div>
       <div id="results"></div>
     </div>
@@ -3405,6 +3464,15 @@ function analyzePC() {
   const sticky = document.getElementById("sticky-sum");
   if (sticky) sticky.classList.remove("show");
 
+  // Tidy loosely typed names ("i5 4690") into their proper names.
+  [["cpu", CPU_LIST, CPU_TIERS, getCpuTier], ["gpu", GPU_LIST, GPU_TIERS, getGpuTier]].forEach(([id, list, table, tierFn]) => {
+    const el = document.getElementById(id);
+    const key = el.value.trim() ? lookupKey(el.value, table) : null;
+    if (!key) return;
+    const proper = list.find(n => lookupKey(n, table) === key);
+    if (proper && proper !== el.value) { el.value = proper; updatePreview(id, proper, tierFn(proper)); }
+  });
+
   try {
     const inputs = {
       cpuInput: document.getElementById("cpu").value.trim(),
@@ -3418,6 +3486,7 @@ function analyzePC() {
       usecase: document.getElementById("usecase").value
     };
 
+    const dur = playBootScreen(inputs);
     setTimeout(() => {
       loading.classList.remove("show");
       try {
@@ -3429,7 +3498,7 @@ function analyzePC() {
         console.error(e);
         results.innerHTML = "<div style='color:#e2665a;background:#1a1415;padding:14px;border-left:3px solid #e2665a;'>Something went wrong while analyzing that. Please check the parts you entered and try again — if it keeps happening, let us know.</div>";
       }
-    }, 550);
+    }, dur);
   } catch (e) {
     loading.classList.remove("show");
     results.style.display = "block";
@@ -3473,7 +3542,7 @@ function renderResults(inputs) {
 
   // ---- RAM ----
   if (ram <= 8) {
-    recs.push({ text: "Upgrade RAM to 16GB. 8GB is a real bottleneck for modern games and multitasking, and it's usually the cheapest upgrade you can make.", type: "priority" });
+    recs.push({ text: "Get 16GB of RAM — 8GB causes stutter in modern games, and it's usually the cheapest fix.", type: "priority" });
     scorePenalty += 10;
   } else if (ram >= 16 && ram < 32 && gpuTier !== null && gpuTier >= 6.5) {
     recs.push({ text: "With a high-end GPU, bumping RAM to 32GB can help in newer games and heavy multitasking.", type: "warn" });
@@ -3491,7 +3560,7 @@ function renderResults(inputs) {
     if (bn.limit === "cpu") {
       const cpuSuggestions = suggestUpgrades(cpuTier, CPU_UPGRADES);
       recs.push({
-        text: `Your GPU (${gpuInput}) is noticeably stronger than your CPU (${cpuInput}). The CPU is likely holding back your GPU's performance at ${RES_LABELS[resNow]} — a CPU upgrade would give the biggest gains.`,
+        text: `Upgrade your CPU first — your ${cpuInput} is holding back your ${gpuInput} at ${RES_LABELS[resNow]}.`,
         type: "priority",
         suggestions: cpuSuggestions
       });
@@ -3508,7 +3577,7 @@ function renderResults(inputs) {
     } else if (bn.limit === "gpu") {
       const gpuSuggestions = suggestUpgrades(gpuTier, GPU_UPGRADES);
       recs.push({
-        text: `Your CPU (${cpuInput}) is noticeably stronger than your GPU (${gpuInput}). The GPU is your main bottleneck for gaming performance — a GPU upgrade would give the biggest gains.`,
+        text: `Upgrade your graphics card first — your ${gpuInput} is the limit, and your ${cpuInput} has room to spare.`,
         type: "priority",
         suggestions: gpuSuggestions
       });
@@ -3523,7 +3592,7 @@ function renderResults(inputs) {
         }
       }
     } else {
-      recs.push({ text: `Your CPU (${cpuInput}) and GPU (${gpuInput}) are reasonably balanced for each other.`, type: "good" });
+      recs.push({ text: `Your CPU and graphics card are well matched.`, type: "good" });
       scoreBonus += 6;
     }
   } else {
@@ -3546,7 +3615,7 @@ function renderResults(inputs) {
       if (gpuTier !== null && gpuTier < req.gpu) ucSuggestions.push(...suggestUpgrades(gpuTier, GPU_UPGRADES).filter(u => u.minTier >= req.gpu).slice(0, 2));
       if (cpuTier !== null && cpuTier < req.cpu) ucSuggestions.push(...suggestUpgrades(cpuTier, CPU_UPGRADES).filter(u => u.minTier >= req.cpu).slice(0, 2));
       recs.push({
-        text: `For ${req.label}, your ${shortfalls.join(" and ")} ${shortfalls.length > 1 ? "are" : "is"} below what's typically recommended. Consider dropping to a lower resolution/settings, or upgrading the part(s) below.`,
+        text: `For ${req.label}, your ${shortfalls.join(" and ")} ${shortfalls.length > 1 ? "are" : "is"} below what's recommended. Lower settings help, or upgrade:`,
         type: "priority",
         suggestions: ucSuggestions
       });
@@ -3573,7 +3642,7 @@ function renderResults(inputs) {
   // ---- Storage ----
   if (storageType === "hdd") {
     recs.push({
-      text: "You're running on a hard drive only. Switching to an NVMe SSD is one of the biggest quality-of-life upgrades available — much faster boot times, load times, and general responsiveness.",
+      text: "Switch to an SSD — a hard drive makes booting and loading games slow.",
       type: "priority",
       suggestions: [{ name: `NVMe SSD (${storageCap >= 1024 ? "1TB" : "500GB"})`, price: "" }]
     });
@@ -3595,12 +3664,12 @@ function renderResults(inputs) {
     const recommendedPsu = Math.ceil((estimatedDraw * 1.3) / 50) * 50;
 
     if (psu === "notsure") {
-      recs.push({ text: `Your parts draw roughly ${estimatedDraw}W under load (estimated), so a ${recommendedPsu}W+ power supply from a reputable brand is the safe target. If your PC runs games without shutting off or crashing, your current one is almost certainly fine — this mostly matters when you upgrade. (The wattage is printed on a sticker on the power supply itself.)`, type: "" });
+      recs.push({ text: `Your parts need about a ${recommendedPsu}W power supply. If your PC doesn't shut off or crash in games, yours is fine.`, type: "" });
     } else {
       const psuW = psu === "1000" ? 1000 : parseInt(psu, 10);
       if (psuW < recommendedPsu) {
         recs.push({
-          text: `Your ${psuW}W power supply is cutting it close — your setup draws roughly ${estimatedDraw}W under load (estimated), and you'd want at least ${recommendedPsu}W for safe headroom.`,
+          text: `Your ${psuW}W power supply is too small — your parts draw about ${estimatedDraw}W, so get ${recommendedPsu}W or more.`,
           type: "priority",
           suggestions: [{ name: `${recommendedPsu}W 80+ Bronze or better`, price: recommendedPsu >= 850 ? "$90-120" : "$55-75" }]
         });
@@ -3615,10 +3684,10 @@ function renderResults(inputs) {
   // ---- Cooling ----
   const hotCpu = cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140;
   if (cooling === "notsure") {
-    if (hotCpu) recs.push({ text: `Your CPU (${cpuInput}) runs hot under load. If it's still on a basic stock cooler, a ~$35 tower air cooler would stop it throttling during long sessions — if you already have a decent aftermarket cooler, you're fine.`, type: "" });
+    if (hotCpu) recs.push({ text: `Your ${cpuInput} runs hot. If it's on a basic stock cooler, a ~$35 tower cooler helps; if you have a decent cooler already, you're fine.`, type: "" });
   } else if (hotCpu && cooling === "stock") {
     recs.push({
-      text: `Your CPU (${cpuInput}) runs hot under load, and a stock cooler will likely cause thermal throttling, especially during longer gaming or rendering sessions. An aftermarket cooler would let it sustain higher clocks.`,
+      text: `Get a better CPU cooler — your ${cpuInput} runs hot and will slow itself down on a stock cooler.`,
       type: "priority",
       suggestions: [
         { name: "Mid-range air cooler (tower cooler)", price: "$30-50" },
@@ -3726,44 +3795,51 @@ function renderResults(inputs) {
     const note = bnData.limit === "cpu" ? `Your graphics card could push about ${bnData.gpuF} FPS on average, but your CPU can only feed it about ${bnData.cpuF}. A faster GPU alone won't help much — upgrade the CPU first.`
       : bnData.limit === "gpu" ? `Your CPU could feed about ${bnData.cpuF} FPS on average, but your graphics card tops out around ${bnData.gpuF}. A GPU upgrade gives the biggest jump.`
       : `Neither part is holding the other back much at ${RES_LABELS[RES_FROM_USECASE[usecase]]}. Upgrading either one helps, but you'd get the most from upgrading both over time.`;
-    bnHtml = `<div class="bn"><div class="bn-title">${title}</div>
+    bnHtml = `<div class="bn"><div class="bn-title" style="font-size:12.5px;color:var(--text-dim);font-weight:500;">FPS each part can deliver (average of ${GAMES.length} games)</div>
       ${row("CPU", bnData.cpuF, bnData.limit === "cpu", "var(--copper)")}
       ${row("GPU", bnData.gpuF, bnData.limit === "gpu", "var(--signal)")}
-      <div class="bn-note">${note} Averages across ${GAMES.length} games at ${RES_LABELS[RES_FROM_USECASE[usecase]]}, ${SETTINGS[currentSettingsKey()].label} settings.</div></div>`;
+      </div>`;
+    bnData.title = title; bnData.note = note;
   }
 
   const scoreBlock = document.createElement("div");
   scoreBlock.className = "score-block";
+  const hasFixes = recs.some(r => r.type === "priority" || r.type === "warn");
+  const verdict = bnData ? (bnData.limit === "cpu" ? "Your <strong>CPU</strong> is holding your PC back." : bnData.limit === "gpu" ? "Your <strong>graphics card</strong> is holding your PC back." : score >= 60 ? "Well balanced — no big weak spot." : "Balanced, but both parts are getting old.")
+    : "Enter both a CPU and a graphics card for the full picture.";
   scoreBlock.innerHTML = `
-    <div class="gauge-block">
-      <div class="gauge-ring" style="--score:0; --gauge-color:${scoreColor};" data-score="${score}">
-        <div class="gauge-center">
-          <div class="gauge-num"><b class="gauge-val">0</b><span>/100</span></div>
-          <div class="gauge-tag" style="color:${scoreColor}">${scoreLabel}</div>
+    <div class="ov-top">
+      <div>${pcVizHtml(inputs, cpuTier, gpuTier, req, bnData)}</div>
+      <div class="ov-side">
+        <div class="ov-score">
+          <div class="gauge-ring" style="--score:0; --gauge-color:${scoreColor};" data-score="${score}">
+            <div class="gauge-center"><div class="gauge-num"><b class="gauge-val">0</b><span>/100</span></div></div>
+          </div>
+          <div><div class="ov-label" style="color:${scoreColor}">${scoreLabel}</div><div class="ov-verdict">${verdict}</div></div>
+        </div>
+        ${bnHtml}
+        <div class="share-row">
+          <button type="button" class="mini-btn" id="rig-btn">🖼 Get my rig card</button>
+          <button type="button" class="mini-btn" id="share-btn">Copy link</button>
+          <button type="button" class="mini-btn" id="report-btn">Report a wrong result</button>
+          <span id="share-status"></span>
         </div>
       </div>
-      <div class="meters">${meterHtml}</div>
     </div>
-    ${bnHtml}
-    ${topHtml}
-    <div class="share-row">
-      <button type="button" class="mini-btn" id="share-btn">Copy link to this result</button>
-      <button type="button" class="mini-btn" id="report-btn">Report a wrong result</button>
-      <span id="share-status"></span>
-    </div>
+    <div class="rigcard-box" id="rigcard-box" hidden></div>
     <div class="report-box" id="report-box" hidden>
       <label for="report-msg" style="font-size:13.5px;">What looks wrong? (e.g. "my RTX 3070 gets 140 FPS in Fortnite, not 90")</label>
       <textarea id="report-msg" maxlength="2000"></textarea>
       <input type="text" id="report-contact" maxlength="200" placeholder="Email (optional — only if you want a reply)">
       <div class="share-row"><button type="button" class="mini-btn" id="report-send">Send report</button><span id="report-status"></span></div>
     </div>
-    <details class="howcalc">
-      <summary>How is this score calculated?</summary>
-      <p>It blends your CPU and GPU's estimated performance tier with RAM amount, storage type, and whether your cooling matches your CPU's heat output relative to what's typically needed for your selected use case. It's a general guide built from tier comparisons, not a measured benchmark.</p>
-    </details>
+    ${hasFixes ? "" : topHtml}
   `;
   results.appendChild(scoreBlock);
   wireShareAndReport(scoreBlock);
+  scoreBlock.querySelector("#rig-btn").addEventListener("click", () => showRigCard(scoreBlock.querySelector("#rigcard-box"), {
+    score, scoreLabel, cpuInput, gpuInput, cpuTier, gpuTier, usecase, bnData, setK: currentSettingsKey()
+  }));
 
   // ---- Before/after FPS on upgrade picks, plus a cheaper used alternative ----
   const resKeyAll = RES_FROM_USECASE[usecase];
@@ -3789,28 +3865,56 @@ function renderResults(inputs) {
     });
   });
 
-  // ---- Recommendation rail ----
+  // ---- What to do next (fixes first; everything that's fine folded away) ----
+  const buildRail = (list) => {
+    const railEl = document.createElement("div");
+    railEl.className = "rail";
+    list.forEach((r) => {
+      const item = document.createElement("div");
+      item.className = "rail-item" + (r.type ? " is-" + r.type : "");
+      const p = document.createElement("p");
+      p.textContent = r.text;
+      item.appendChild(p);
+      if (r.suggestions && r.suggestions.length > 0) {
+        const ul = document.createElement("ul");
+        r.suggestions.forEach(s => {
+          const li = document.createElement("li");
+          if (s.kind) li.dataset.kind = s.kind;
+          li.innerHTML = `${suggestionItemHtml(s)}`;
+          ul.appendChild(li);
+        });
+        item.appendChild(ul);
+      }
+      railEl.appendChild(item);
+    });
+    return railEl;
+  };
+  const fixes = recs.filter(r => r.type === "priority").concat(recs.filter(r => r.type === "warn"));
+  const fine = recs.filter(r => r.type !== "priority" && r.type !== "warn");
   const rail = document.createElement("div");
-  rail.className = "rail";
-  recs.forEach((r) => {
-    const item = document.createElement("div");
-    item.className = "rail-item" + (r.type ? " is-" + r.type : "");
-
-    const p = document.createElement("p");
-    p.textContent = r.text;
-    item.appendChild(p);
-
-    if (r.suggestions && r.suggestions.length > 0) {
-      const ul = document.createElement("ul");
-      r.suggestions.forEach(s => {
-        const li = document.createElement("li");
-        li.innerHTML = `${suggestionItemHtml(s)}`;
-        ul.appendChild(li);
-      });
-      item.appendChild(ul);
-    }
-    rail.appendChild(item);
-  });
+  rail.className = "what-next";
+  if (fixes.length) {
+    rail.innerHTML = `<div class="section-title">What to do next</div>`;
+    rail.appendChild(buildRail(fixes));
+  } else {
+    rail.innerHTML = `<div class="section-title">What to do next</div><p class="sub small">Nothing urgent. Check the <strong>FPS</strong> tab to see how your games run, or <strong>Upgrades &amp; budget</strong> if you want more.</p>`;
+  }
+  if (fine.length) {
+    const d = document.createElement("details");
+    d.className = "fine";
+    d.innerHTML = `<summary>✓ What's already fine (${fine.length})</summary>`;
+    d.appendChild(buildRail(fine));
+    rail.appendChild(d);
+  }
+  const how = document.createElement("details");
+  how.className = "howcalc";
+  how.innerHTML = `<summary>Score breakdown &amp; how it's calculated</summary><div class="meters" style="margin-top:12px;max-width:520px;">${meterHtml}</div>
+    <p>It blends your CPU and graphics card's performance tier with RAM, storage and cooling, compared with what's typically needed for ${esc(req.label)}. It's a general guide built from tier comparisons, not a measured benchmark.</p>`;
+  how.querySelectorAll(".meter-fill").forEach(f => { f.style.width = f.dataset.w + "%"; });
+  rail.appendChild(how);
+  // Hovering an upgrade pick lights up that part in the PC picture.
+  rail.addEventListener("mouseover", e => { const li = e.target.closest("li[data-kind]"); scoreBlock.querySelectorAll(".pp.upg").forEach(x => x.classList.remove("upg")); if (li) { const part = scoreBlock.querySelector(`.pp[data-part="${li.dataset.kind}"]`); if (part) part.classList.add("upg"); } });
+  rail.addEventListener("mouseleave", () => scoreBlock.querySelectorAll(".pp.upg").forEach(x => x.classList.remove("upg")));
   results.appendChild(rail);
 
   // ---- FPS bars ----
@@ -4401,7 +4505,7 @@ function setupStickySummary(scoreBlock, score, color, cpu, gpu) {
   document.getElementById("sticky-parts").textContent = [cpu, gpu].filter(Boolean).join(" · ");
   if (stickyObserver) stickyObserver.disconnect();
   if (!("IntersectionObserver" in window)) return;
-  const gauge = scoreBlock.querySelector(".gauge-block");
+  const gauge = scoreBlock.querySelector(".ov-score") || scoreBlock;
   stickyObserver = new IntersectionObserver(([entry]) => {
     const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
     bar.classList.toggle("show", past);
@@ -4439,12 +4543,168 @@ function setupThemeToggle() {
   });
 }
 
+
+// ================= Boot screen =================
+let bootRuns = 0;
+function playBootScreen(inputs) {
+  const el = document.getElementById("boot");
+  const cpuT = inputs.cpuInput ? getCpuTier(inputs.cpuInput) : null;
+  const gpuT = inputs.gpuInput ? getGpuTier(inputs.gpuInput) : null;
+  const dots = (label) => label + " " + ".".repeat(Math.max(2, 22 - label.length)) + " ";
+  const part = (label, val, ok) => `${dots(label)}${esc(val || "not entered")} <span class="${ok ? "ok" : "q"}">[${ok ? " OK " : " ?? "}]</span>`;
+  const lines = [
+    `<span class="dim">PCBuddy BIOS v4.0 — hardware check</span>`,
+    part("Detecting CPU", inputs.cpuInput, cpuT !== null),
+    part("Detecting GPU", inputs.gpuInput, gpuT !== null),
+    part("Memory", inputs.ram + "GB", true),
+    `${dots("Bottleneck scan")}<span class="ok">running</span>`,
+    `${dots("FPS estimates")}${GAMES.length} games`,
+    `${dots("Upgrade prices")}${PRICES_CHECKED}`,
+    `<span class="ok">Done.</span> Loading results`
+  ];
+  if (prefersReducedMotion()) { el.innerHTML = lines.join("\n"); return 250; }
+  const total = bootRuns++ === 0 ? 1500 : 750;
+  const step = total / lines.length;
+  el.innerHTML = '<span class="cursor"></span>';
+  lines.forEach((ln, i) => setTimeout(() => { el.innerHTML = lines.slice(0, i + 1).join("\n") + (i < lines.length - 1 ? '\n<span class="cursor"></span>' : ""); }, step * i));
+  // On phones the results sit below the form — bring the boot screen into view.
+  const rp = document.getElementById("results-panel");
+  const r = rp.getBoundingClientRect();
+  if (r.top > window.innerHeight * 0.6) rp.scrollIntoView({ behavior: "smooth", block: "start" });
+  return total + 150;
+}
+
+// ================= PC picture =================
+function pcVizHtml(inputs, cpuTier, gpuTier, req, bn) {
+  const { ram, storageType, storageCap, psu, cooling, cpuInput, gpuInput } = inputs;
+  const st = {};
+  st.cpu = cpuTier === null ? ["unk", "Not recognized"] : bn && bn.limit === "cpu" ? ["bad", "Holding you back"] : cpuTier < req.cpu ? ["warn", "Below recommended"] : ["good", "Good"];
+  st.gpu = gpuTier === null ? ["unk", "Not recognized"] : bn && bn.limit === "gpu" ? ["bad", "Holding you back"] : gpuTier < req.gpu ? ["warn", "Below recommended"] : ["good", "Good"];
+  st.ram = ram <= 8 ? ["bad", `${ram}GB — too little`] : ["good", `${ram}GB`];
+  st.ssd = storageType === "hdd" ? ["bad", "Hard drive — slow"] : storageCap <= 256 ? ["warn", `${storageCap}GB — small`] : ["good", storageType === "nvme_ssd" ? "NVMe SSD" : "SATA SSD"];
+  if (psu === "notsure") st.psu = ["unk", "Not entered"];
+  else {
+    const need = Math.ceil((estCpuWatts(cpuTier, cpuInput) + estGpuWatts(gpuTier, gpuInput) + 90) * 1.3 / 50) * 50;
+    const w = psu === "1000" ? 1000 : parseInt(psu, 10);
+    st.psu = w < need ? ["bad", `${w}W — too small`] : ["good", `${w}W`];
+  }
+  const hot = cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140;
+  st.fan = cooling === "notsure" ? ["unk", "Not entered"] : cooling === "stock" && hot ? ["bad", "Stock — too weak"] : ["good", cooling === "aio" ? "Liquid cooler" : cooling === "air" ? "Air cooler" : "Stock — fine"];
+  const names = { cpu: "CPU", gpu: "Graphics card", ram: "RAM", ssd: "Storage", psu: "Power supply", fan: "CPU cooler" };
+  const order = ["cpu", "fan", "ram", "gpu", "ssd", "psu"];
+  const g = (key, inner, i) => `<g class="pp ${st[key][0]}" data-part="${key}" style="animation-delay:${i * 90}ms"><title>${names[key]}: ${esc(st[key][1])}</title>${inner}</g>`;
+  const parts = {
+    cpu: `<rect class="body" x="104" y="52" width="62" height="62" rx="3"/><rect class="detail" x="118" y="66" width="34" height="34"/><text x="135" y="130" text-anchor="middle">CPU</text>`,
+    fan: `<circle class="body" cx="135" cy="83" r="23" style="fill:none"/><path class="detail" d="M135 83 C135 72 142 70 145 73 M135 83 C146 83 148 90 145 93 M135 83 C135 94 128 96 125 93 M135 83 C124 83 122 76 125 73"/>`,
+    ram: `<rect class="body" x="186" y="40" width="8" height="84" rx="1"/><rect class="body" x="199" y="40" width="8" height="84" rx="1"/><rect class="body" x="212" y="40" width="8" height="84" rx="1"/><rect class="body" x="225" y="40" width="8" height="84" rx="1"/><text x="210" y="138" text-anchor="middle">RAM</text>`,
+    gpu: `<rect class="body" x="46" y="156" width="214" height="40" rx="3"/><circle class="detail" cx="100" cy="176" r="14"/><circle class="detail" cx="150" cy="176" r="14"/><circle class="detail" cx="200" cy="176" r="14"/><text x="153" y="214" text-anchor="middle">GPU</text>`,
+    ssd: `<rect class="body" x="230" y="218" width="54" height="16" rx="2"/><text x="257" y="248" text-anchor="middle">SSD</text>`,
+    psu: `<rect class="body" x="30" y="256" width="150" height="44" rx="3"/><circle class="detail" cx="70" cy="278" r="13"/><text x="128" y="282" text-anchor="middle">PSU</text>`
+  };
+  const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Your PC: ${order.map(k => names[k] + " " + st[k][1]).join(", ")}">
+    <rect class="case" x="12" y="12" width="296" height="300" rx="8"/>
+    <rect class="board" x="30" y="26" width="226" height="210" rx="3"/>
+    <g style="stroke:var(--line);stroke-width:1.2;fill:none"><path d="M168 83 H180 M135 114 V150"/><circle cx="292" cy="60" r="9"/><circle cx="292" cy="110" r="9"/></g>
+    ${order.map((k, i) => g(k, parts[k], i)).join("")}
+  </svg>`;
+  const dot = c => ({ good: "var(--signal)", warn: "var(--warn)", bad: "var(--alert)", unk: "var(--text-dim)" }[c]);
+  const legend = order.filter(k => k !== "fan" || cooling !== "notsure" || hot).map(k => `<div><i style="background:${dot(st[k][0])}"></i><span><b>${names[k]}</b> ${esc(st[k][1])}</span></div>`).join("");
+  return `<div class="pcviz">${svg}</div><div class="pc-legend">${legend}</div>`;
+}
+
+// ================= Rig card =================
+function rigPersonality(o) {
+  const res = RES_FROM_USECASE[o.usecase];
+  const avg = cat => { const gs = GAMES.filter(g => g.cat === cat); return gs.reduce((a, g) => a + fpsForGame(g, res, o.cpuTier, o.gpuTier, o.setK), 0) / gs.length; };
+  if (o.cpuTier === null || o.gpuTier === null) return "Mystery machine";
+  if (o.score >= 85) return "Top-tier beast";
+  if (avg("aaa") >= 90) return "AAA powerhouse";
+  if (avg("esports") >= 200) return "Esports machine";
+  if (o.score < 30) return "Vintage veteran";
+  if (o.bnData && o.bnData.limit === "cpu") return "Bottlenecked brawler";
+  if (o.bnData && o.bnData.limit === "gpu") return "GPU-limited grinder";
+  return "Balanced all-rounder";
+}
+
+async function drawRigCard(o) {
+  try { await Promise.all(["800 60px Archivo", "600 28px 'IBM Plex Sans'", "600 26px 'IBM Plex Mono'"].map(f => document.fonts.load(f))); } catch (e) {}
+  const W = 1200, H = 630, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const res = RES_FROM_USECASE[o.usecase] || "1080p";
+  const col = o.score >= 80 ? "#7fd1a0" : o.score >= 60 ? "#e8a868" : o.score >= 40 ? "#e3b25f" : "#e2665a";
+  // background
+  x.fillStyle = "#0a0d0a"; x.fillRect(0, 0, W, H);
+  const glow = (gx, gy, r, color) => { const g = x.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  glow(160, 60, 520, "rgba(207,138,79,0.16)"); glow(1100, 600, 520, "rgba(127,209,160,0.12)");
+  x.strokeStyle = "rgba(127,209,160,0.06)"; x.lineWidth = 1;
+  for (let i = 0; i <= W; i += 64) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, H); x.stroke(); }
+  for (let j = 0; j <= H; j += 64) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
+  const fit = (text, font, max) => { x.font = font; let t = String(text); while (x.measureText(t).width > max && t.length > 4) t = t.slice(0, -2); return t === String(text) ? t : t.trimEnd() + "…"; };
+  // brand
+  x.fillStyle = "#7fd1a0"; x.beginPath(); x.arc(78, 72, 8, 0, Math.PI * 2); x.fill();
+  x.fillStyle = "#e9efe7"; x.font = "800 30px Archivo, sans-serif"; x.fillText("PCBuddy", 98, 83);
+  x.fillStyle = "#8a9a8d"; x.font = "500 20px 'IBM Plex Mono', monospace"; x.fillText("MY RIG", 98, 118);
+  // personality
+  const title = rigPersonality(o);
+  const grad = x.createLinearGradient(70, 0, 720, 0); grad.addColorStop(0, "#cfe4d7"); grad.addColorStop(1, "#f0c896");
+  x.fillStyle = grad; x.font = fit(title, "800 66px Archivo, sans-serif", 700) && "800 66px Archivo, sans-serif";
+  let tsize = 66; while (tsize > 40) { x.font = `800 ${tsize}px Archivo, sans-serif`; if (x.measureText(title).width <= 700) break; tsize -= 4; }
+  x.fillText(title, 70, 220);
+  // parts
+  x.fillStyle = "#e9efe7"; x.font = "600 28px 'IBM Plex Sans', sans-serif";
+  x.fillText(fit("CPU  " + (o.cpuInput || "—"), "600 28px 'IBM Plex Sans', sans-serif", 700), 70, 282);
+  x.fillText(fit("GPU  " + (o.gpuInput || "—"), "600 28px 'IBM Plex Sans', sans-serif", 700), 70, 324);
+  x.fillStyle = "#8a9a8d"; x.font = "500 20px 'IBM Plex Mono', monospace";
+  const bnLine = o.bnData ? (o.bnData.limit === "cpu" ? "Weak spot: CPU" : o.bnData.limit === "gpu" ? "Weak spot: graphics card" : "Well balanced") : "";
+  x.fillText(`${RES_LABELS[res]} · ${SETTINGS[o.setK].label} settings${bnLine ? " · " + bnLine : ""}`, 70, 362);
+  // score ring
+  const cx = 1000, cy = 210, r = 110;
+  x.lineWidth = 22; x.strokeStyle = "#1c271f"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = col; x.lineCap = "round"; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(o.score, 1) / 100); x.stroke(); x.lineCap = "butt";
+  x.fillStyle = "#e9efe7"; x.textAlign = "center"; x.font = "700 64px 'IBM Plex Mono', monospace"; x.fillText(String(o.score), cx, cy + 18);
+  x.fillStyle = "#8a9a8d"; x.font = "500 18px 'IBM Plex Mono', monospace"; x.fillText("/100 PC SCORE", cx, cy + 50);
+  x.textAlign = "left";
+  // FPS tiles
+  const picks = [focusGame, ...["fortnite", "valorant", "cyberpunk-2077", "counter-strike-2"].map(s => GAMES.find(g => g.slug === s))].filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3);
+  picks.forEach((gm, i) => {
+    const tx = 70 + i * 360, ty = 420, tw = 330, th = 130;
+    x.fillStyle = "rgba(255,255,255,0.03)"; x.fillRect(tx, ty, tw, th);
+    x.strokeStyle = "#243228"; x.lineWidth = 2; x.strokeRect(tx + 1, ty + 1, tw - 2, th - 2);
+    const f = o.cpuTier !== null && o.gpuTier !== null ? fpsForGame(gm, res, o.cpuTier, o.gpuTier, o.setK) : null;
+    x.fillStyle = "#8a9a8d"; x.font = "600 20px 'IBM Plex Sans', sans-serif"; x.fillText(fit(gm.name, "600 20px 'IBM Plex Sans', sans-serif", tw - 40), tx + 22, ty + 40);
+    x.fillStyle = f === null ? "#8a9a8d" : f >= 60 ? "#7fd1a0" : f >= 30 ? "#e3b25f" : "#e2665a";
+    x.font = "700 52px 'IBM Plex Mono', monospace"; const ft = f === null ? "—" : (f >= 400 ? "400+" : String(f)); x.fillText(ft, tx + 22, ty + 100);
+    const fw = x.measureText(ft).width; x.fillStyle = "#8a9a8d"; x.font = "500 20px 'IBM Plex Mono', monospace"; x.fillText("FPS", tx + 30 + fw, ty + 100);
+  });
+  x.fillStyle = "#cf8a4f"; x.font = "600 20px 'IBM Plex Mono', monospace"; x.fillText("Rate your PC free → " + location.host, 70, 596);
+  return c;
+}
+
+async function showRigCard(box, o) {
+  box.hidden = false;
+  box.innerHTML = `<p class="sub small" style="margin:0 0 10px;">Making your rig card…</p>`;
+  const canvas = await drawRigCard(o);
+  const url = canvas.toDataURL("image/png");
+  const canCopy = !!(navigator.clipboard && window.ClipboardItem && window.isSecureContext);
+  box.innerHTML = `<img src="${url}" alt="Your PCBuddy rig card: ${esc(rigPersonality(o))}, score ${o.score}">
+    <div class="share-row"><a class="mini-btn" href="${url}" download="pcbuddy-rig-card.png" style="text-decoration:none;">Download image</a>
+    ${canCopy ? `<button type="button" class="mini-btn" id="rig-copy">Copy image</button>` : ""}<span id="rig-status"></span></div>
+    <p class="sub small" style="margin-top:8px;">Paste it in Discord or Reddit to show off your rig — or roast it.</p>`;
+  const cp = box.querySelector("#rig-copy");
+  if (cp) cp.addEventListener("click", () => canvas.toBlob(blob => {
+    navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+      .then(() => { box.querySelector("#rig-status").textContent = "Copied — paste it anywhere!"; })
+      .catch(() => { box.querySelector("#rig-status").textContent = "Couldn't copy — use Download instead."; });
+  }, "image/png"));
+}
+
 // ================= Init =================
 setupStickyButtons();
 setupThemeToggle();
 setupResultTabs();
 document.querySelectorAll(".wc-icon").forEach(el => { el.innerHTML = partIcon(el.dataset.icon === "cpu" ? "Intel" : el.dataset.icon === "gpu" ? "NVIDIA" : el.dataset.icon === "psu" ? "power supply" : "motherboard", el.dataset.icon === "cpu" || el.dataset.icon === "gpu" ? el.dataset.icon : ""); });
-document.getElementById("game-chips").innerHTML = GAMES.slice(0, 12).map(g => `<a href="/games/${g.slug}/">${esc(g.name)}</a>`).join("") + `<a href="/games/">All games →</a>`;
+
 document.getElementById("goto-compare").addEventListener("click", () => showTab("compare"));
 document.getElementById("try-example").addEventListener("click", () => {
   document.getElementById("cpu").value = "Intel Core i5-4690";
