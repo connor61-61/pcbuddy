@@ -1145,26 +1145,26 @@ const SOCKET_LABELS = {
 };
 
 const CPU_LIST = [
-  "Intel Core CORE ULTRA 5 125",
-  "Intel Core CORE ULTRA 5 125F",
-  "Intel Core CORE ULTRA 5 245",
-  "Intel Core CORE ULTRA 5 245F",
-  "Intel Core CORE ULTRA 5 245K",
-  "Intel Core CORE ULTRA 5 245KF",
-  "Intel Core CORE ULTRA 7 155",
-  "Intel Core CORE ULTRA 7 155F",
-  "Intel Core CORE ULTRA 7 265",
-  "Intel Core CORE ULTRA 7 265F",
-  "Intel Core CORE ULTRA 7 265K",
-  "Intel Core CORE ULTRA 7 265KF",
-  "Intel Core CORE ULTRA 9 185",
-  "Intel Core CORE ULTRA 9 185F",
-  "Intel Core CORE ULTRA 9 185K",
-  "Intel Core CORE ULTRA 9 185KF",
-  "Intel Core CORE ULTRA 9 285",
-  "Intel Core CORE ULTRA 9 285F",
-  "Intel Core CORE ULTRA 9 285K",
-  "Intel Core CORE ULTRA 9 285KF",
+  "Intel Core Ultra 5 125",
+  "Intel Core Ultra 5 125F",
+  "Intel Core Ultra 5 245",
+  "Intel Core Ultra 5 245F",
+  "Intel Core Ultra 5 245K",
+  "Intel Core Ultra 5 245KF",
+  "Intel Core Ultra 7 155",
+  "Intel Core Ultra 7 155F",
+  "Intel Core Ultra 7 265",
+  "Intel Core Ultra 7 265F",
+  "Intel Core Ultra 7 265K",
+  "Intel Core Ultra 7 265KF",
+  "Intel Core Ultra 9 185",
+  "Intel Core Ultra 9 185F",
+  "Intel Core Ultra 9 185K",
+  "Intel Core Ultra 9 185KF",
+  "Intel Core Ultra 9 285",
+  "Intel Core Ultra 9 285F",
+  "Intel Core Ultra 9 285K",
+  "Intel Core Ultra 9 285KF",
   "Intel Core i3-10100",
   "Intel Core i3-10100F",
   "Intel Core i3-10105",
@@ -2862,6 +2862,34 @@ function normalize(str) { return str.toUpperCase().replace(/\s+/g, " ").trim(); 
 function compact(str) { return str.toUpperCase().replace(/[\s-]/g, ""); }
 function esc(str) { return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+// Words that don't help tell parts apart.
+const NOISE_WORDS = new Set(["INTEL", "CORE", "AMD", "NVIDIA", "GEFORCE", "RADEON", "GRAPHICS", "CARD", "PROCESSOR", "CPU", "GPU", "THE", "MY", "WITH"]);
+function searchTokens(str) {
+  // "i5 12400f" -> ["I5","12400F"]; "ryzen5 5600x" -> ["RYZEN","5","5600X"]
+  return normalize(str).replace(/([A-Z])(\d)/g, (m, a, b) => /^[A-Z]$/.test(a) && /[IR]/.test(a) ? m : a + " " + b)
+    .split(/[^A-Z0-9]+/).filter(t => t && !NOISE_WORDS.has(t));
+}
+
+// Forgiving search for the autocomplete: ignores spaces, dashes, case and
+// word order, so "i5 12400f", "12400F", "ryzen 5600" and "rtx3060ti" all work.
+function searchParts(query, list) {
+  const q = compact(normalize(query));
+  if (!q) return [];
+  const toks = searchTokens(query);
+  const scored = [];
+  list.forEach(item => {
+    const c = compact(normalize(item));
+    let score = -1;
+    if (c.includes(q)) score = 3;
+    else if (toks.length && toks.every(t => c.includes(t))) score = 2;
+    if (score < 0) return;
+    // Prefer items where the typed text ends the name (exact model) and shorter names.
+    if (c.endsWith(q) || (toks.length && c.endsWith(toks[toks.length - 1]))) score += 0.5;
+    scored.push({ item, score, len: c.length });
+  });
+  return scored.sort((a, b) => b.score - a.score || a.len - b.len).map(x => x.item);
+}
+
 function bestKeyMatch(raw, keys) {
   if (!raw) return null;
   const input = compact(normalize(raw));
@@ -2874,7 +2902,17 @@ function bestKeyMatch(raw, keys) {
     const kc = compact(k);
     if (input.includes(kc) && kc.length > bestLen) { best = k; bestLen = kc.length; }
   }
-  return best;
+  if (best) return best;
+  // Fallback: every typed word appears in the key ("ryzen 5600" -> RYZEN 5 5600).
+  // Only when a model number was typed, so "rtx" alone doesn't guess a card.
+  const toks = searchTokens(raw);
+  if (!toks.some(t => /\d{3,}/.test(t))) return null;
+  let fb = null, fbLen = Infinity;
+  for (const k of keys) {
+    const kc = compact(normalize(k));
+    if (toks.every(t => kc.includes(t)) && kc.length < fbLen) { fb = k; fbLen = kc.length; }
+  }
+  return fb;
 }
 
 function getGpuTier(raw) { const k = bestKeyMatch(raw, Object.keys(GPU_TIERS)); return k ? GPU_TIERS[k] : null; }
@@ -3226,9 +3264,7 @@ function setupAutocomplete(inputId, listId, dataArray, kind, lookupFn, previewId
     const val = input.value.trim();
     updatePreview(kind, val, lookupFn(val), previewId);
     if (!val) { list.classList.remove("open"); return; }
-    const q = val.toUpperCase();
-    const matches = dataArray.filter(m => m.toUpperCase().includes(q));
-    render(matches);
+    render(searchParts(val, dataArray));
   });
 
   input.addEventListener("keydown", (e) => {
@@ -3708,30 +3744,51 @@ function renderResults(inputs) {
     <div class="section-title">What's the best upgrade for my budget?</div>
     <p class="sub small">Ranks real parts by how much FPS they add at your resolution and settings — including any new motherboard, RAM, cooler or power supply the upgrade would force you to buy. Prices checked ${PRICES_CHECKED}; they change often.</p>
     <div class="grid2" style="margin-top:14px;">
-      <div><label for="budget-amt">Budget</label><select id="budget-amt">${[150, 250, 350, 500, 700, 1000, 1500, 2500].map(v => `<option value="${v}"${v === 500 ? " selected" : ""}>$${v}</option>`).join("")}</select></div>
+      <div><label for="budget-amt">Budget</label><select id="budget-amt">${[150, 250, 350, 500, 700, 1000, 1500, 2500].map(v => `<option value="${v}"${v === 500 ? " selected" : ""}>$${v}</option>`).join("")}<option value="none">No limit</option></select></div>
+      <div><label for="budget-mode">Show</label><select id="budget-mode">
+        <option value="any">Best picks overall</option>
+        <option value="gpu">Best GPU upgrades</option>
+        <option value="cpu">Best CPU upgrades</option>
+        <option value="combo">CPU + GPU together</option>
+      </select></div>
+    </div>
+    <div class="grid2" style="margin-top:20px;">
       <div><label for="budget-game">Show before/after for</label><select id="budget-game">${GAMES.map(g => `<option value="${esc(g.slug)}"${g === (focusGame || GAMES[0]) ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select></div>
+    </div>
+      <div></div>
     </div>
     <label class="check-row"><input type="checkbox" id="budget-used" checked> Include used graphics cards (often much better value right now)</label>
     <button class="analyze" id="budget-btn" type="button" style="margin-top:18px;">Find my best upgrade</button>
     <div id="budget-out"></div>`;
   results.appendChild(budgetBlock);
+  ["#budget-amt", "#budget-mode", "#budget-used", "#budget-game"].forEach(sel => budgetBlock.querySelector(sel).addEventListener("change", () => {
+    if (budgetBlock.querySelector("#budget-out").innerHTML) budgetBlock.querySelector("#budget-btn").click();
+  }));
   budgetBlock.querySelector("#budget-btn").addEventListener("click", () => {
     const out = budgetBlock.querySelector("#budget-out");
     if (cpuTier === null || gpuTier === null) {
       out.innerHTML = `<div class="rail"><div class="rail-item"><p>Enter both a CPU and GPU above and click Analyze first.</p></div></div>`;
       return;
     }
-    const budget = parseInt(budgetBlock.querySelector("#budget-amt").value, 10);
+    const budgetVal = budgetBlock.querySelector("#budget-amt").value;
+    const budget = budgetVal === "none" ? Infinity : parseInt(budgetVal, 10);
+    const budgetLabel = budget === Infinity ? "any budget" : `$${budget}`;
+    const mode = budgetBlock.querySelector("#budget-mode").value;
     const game = GAMES.find(g => g.slug === budgetBlock.querySelector("#budget-game").value) || GAMES[0];
     const includeUsed = budgetBlock.querySelector("#budget-used").checked;
     const setK = currentSettingsKey();
-    const opts = budgetOptions({ cpuTier, gpuTier, cpuInput, gpuInput, cpuSocket: currentCpuSocket, ram, psu, cooling, resKey, setK, includeUsed }, budget);
+    const opts = budgetOptions({ cpuTier, gpuTier, cpuInput, gpuInput, cpuSocket: currentCpuSocket, ram, psu, cooling, resKey, setK, includeUsed }, budget, mode);
 
     let html = "";
     if (ram <= 8) html += `<div class="rail-item is-warn" style="list-style:none;"><p>Before anything else: going from ${ram}GB to 16GB of RAM fixes stutter that FPS numbers don't show. It costs roughly $${RAM_USD.DDR4[16]} for DDR4 right now (DDR3 used kits are much cheaper; DDR5 is about $${RAM_USD.DDR5[16]}).</p></div>`;
     if (storageType === "hdd") html += `<div class="rail-item is-warn"><p>Also worth it: moving Windows and your games to an SSD. It won't raise FPS, but load times and stutter improve a lot.</p></div>`;
-    if (!opts.length) {
-      html += `<div class="rail-item"><p>Nothing within $${budget} gives a meaningful FPS boost over what you have. Try a higher budget — or your PC may already be close to the top for its platform.</p></div>`;
+    const bnNow = bottleneckInfo(cpuTier, gpuTier, resKey, setK);
+    if (!opts.length && mode === "cpu" && bnNow.limit === "gpu") {
+      html += `<div class="rail-item"><p>Your graphics card is what's holding you back, so a faster CPU on its own won't add much FPS. Switch to <strong>Best GPU upgrades</strong> instead.</p></div>`;
+    } else if (!opts.length && mode === "gpu" && bnNow.limit === "cpu") {
+      html += `<div class="rail-item"><p>Your CPU is what's holding you back, so a faster graphics card on its own won't add much FPS. Switch to <strong>Best CPU upgrades</strong> or <strong>CPU + GPU together</strong>.</p></div>`;
+    } else if (!opts.length) {
+      html += `<div class="rail-item"><p>Nothing ${budget === Infinity ? "on our list" : `within $${budget}`} gives a meaningful ${mode === "gpu" ? "GPU " : mode === "cpu" ? "CPU " : ""}FPS boost over what you have. Try a higher budget — or your PC may already be close to the top for its platform.</p></div>`;
     } else {
       opts.forEach(o => {
         const before = fpsForGame(game, resKey, cpuTier, gpuTier, setK);
@@ -3743,6 +3800,8 @@ function renderResults(inputs) {
           <ul class="opt-items">${o.items.map(it => `<li>${partIcon(it.name, it.kind)}<span class="grow">${esc(it.name)} — ≈$${it.usd}${it.used ? " used" : ""}</span>${it.link ? `<a class="buy" href="${it.link}" target="_blank" rel="noopener noreferrer${it.used ? "" : " sponsored"}">${it.used ? "Find used" : "View price"}</a>` : ""}</li>`).join("")}</ul>
         </div>`;
       });
+      if (mode === "gpu" && bottleneckInfo(cpuTier, opts[0].gpuT, resKey, setK).limit === "cpu") html += `<p class="sub small" style="margin-top:12px;">Why not a bigger card? With a GPU like these, your CPU (${esc(cpuInput)}) becomes the limit, so pricier cards add little. For more, look at <strong>CPU + GPU together</strong>.</p>`;
+      if (mode === "cpu" && bottleneckInfo(opts[0].cpuT, gpuTier, resKey, setK).limit === "gpu") html += `<p class="sub small" style="margin-top:12px;">Why not a faster CPU? Past this point your graphics card (${esc(gpuInput)}) becomes the limit. For more, look at <strong>CPU + GPU together</strong>.</p>`;
       if (opts.some(o => o.items.some(it => it.used))) html += `<p class="sub small" style="margin-top:10px;">Buying used: check the seller's feedback, ask for a photo of it running, and prefer listings with returns. Prices are approximate.</p>`;
     }
     out.innerHTML = `<div style="margin-top:18px;">${html}</div>`;
@@ -3894,7 +3953,8 @@ function renderResults(inputs) {
 }
 
 // ================= Budget mode =================
-function budgetOptions(st, budget) {
+function budgetOptions(st, budget, mode) {
+  mode = mode || "any";
   const { cpuTier, gpuTier, cpuInput, gpuInput, cpuSocket, ram, psu, cooling, resKey, setK, includeUsed } = st;
   const gpuCands = GPU_UPGRADES.concat(includeUsed ? USED_GPUS : []).filter(g => g.minTier >= gpuTier + 0.4);
   const cpuCands = CPU_UPGRADES.filter(c => c.minTier >= cpuTier + 0.4);
@@ -3921,11 +3981,24 @@ function budgetOptions(st, budget) {
     const needW = Math.ceil((estCpuWatts(cpuT, cpuName) + estGpuWatts(gpuT, gpuName) + 90) * 1.3 / 50) * 50;
     opts.push({ title, items, cost, gain, cpuT, gpuT, needW });
   }
-  gpuCands.forEach(g => add(g.used ? `Used ${g.name}` : g.name, [gpuItem(g)], cpuTier, g.minTier, cpuInput, g.name));
-  cpuCands.forEach(c => add(c.name, cpuItems(c), c.minTier, gpuTier, c.name, gpuInput));
-  gpuCands.forEach(g => cpuCands.forEach(c => add(`${c.name} + ${g.used ? "used " + g.name : g.name}`, cpuItems(c).concat([gpuItem(g)]), c.minTier, g.minTier, c.name, g.name)));
+  if (mode === "any" || mode === "gpu") gpuCands.forEach(g => add(g.used ? `Used ${g.name}` : g.name, [gpuItem(g)], cpuTier, g.minTier, cpuInput, g.name));
+  if (mode === "any" || mode === "cpu") cpuCands.forEach(c => add(c.name, cpuItems(c), c.minTier, gpuTier, c.name, gpuInput));
+  if (mode === "any" || mode === "combo") gpuCands.forEach(g => cpuCands.forEach(c => add(`${c.name} + ${g.used ? "used " + g.name : g.name}`, cpuItems(c).concat([gpuItem(g)]), c.minTier, g.minTier, c.name, g.name)));
   if (!opts.length) return [];
   opts.sort((a, b) => b.gain - a.gain || a.cost - b.cost);
+  const valueOf = o => o.gain / o.cost;
+  if (mode !== "any") {
+    // Ranked list: drop options that cost more but don't beat a cheaper one.
+    const ranked = [];
+    opts.forEach(o => { if (!ranked.some(r => r.cost <= o.cost && r.gain >= o.gain)) ranked.push(o); });
+    const list = ranked.slice(0, 5);
+    const value = opts.slice().sort((a, b) => valueOf(b) - valueOf(a))[0];
+    list[0].tag = "Biggest boost";
+    if (value === list[0]) list[0].tag = "Biggest boost · best value";
+    else if (list.includes(value)) value.tag = "Best value per dollar";
+    else { value.tag = "Best value per dollar"; list.push(value); }
+    return list;
+  }
   const picks = [];
   const best = opts[0]; best.tag = "Biggest boost in your budget"; picks.push(best);
   const cheap = opts.filter(o => o.gain >= best.gain * 0.7).sort((a, b) => a.cost - b.cost)[0];
