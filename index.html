@@ -2534,28 +2534,31 @@ const RES_FROM_USECASE = { "1080p": "1080p", "1440p": "1440p", "4k": "4k", "stre
 
 const STORAGE_RATE = { hdd: 0.02, sata_ssd: 0.045, nvme_ssd: 0.06 };
 
+// Upgrade picks. minTier is filled in from GPU_TIERS / CPU_TIERS at load so a
+// suggestion is always genuinely faster than what the user has. Prices are not
+// hard-coded: GPU/RAM prices have been very volatile in 2026, so the "View price"
+// link shows the live price instead.
 const GPU_UPGRADES = [
-  { minTier: 2.5, name: "NVIDIA GTX 1660 Super", price: "$120-140 used" },
-  { minTier: 3.5, name: "NVIDIA RTX 3050", price: "$180-210" },
-  { minTier: 4.5, name: "NVIDIA RTX 4060", price: "$280-300" },
-  { minTier: 5.5, name: "AMD RX 7700 XT", price: "$380-420" },
-  { minTier: 6.5, name: "NVIDIA RTX 4070 Super", price: "$550-600" },
-  { minTier: 7.5, name: "NVIDIA RTX 4070 Ti Super", price: "$750-800" },
-  { minTier: 9, name: "NVIDIA RTX 4080 Super", price: "$950-1000" },
-  { minTier: 9.5, name: "NVIDIA RTX 5080", price: "$1000-1100" },
-  { minTier: 11, name: "NVIDIA RTX 5090", price: "$1900-2200" }
+  { name: "NVIDIA RTX 5050" },
+  { name: "Intel Arc B580" },
+  { name: "NVIDIA RTX 5060" },
+  { name: "AMD RX 9060 XT 16GB" },
+  { name: "NVIDIA RTX 5060 Ti 16GB" },
+  { name: "NVIDIA RTX 5070" },
+  { name: "AMD RX 9070 XT" },
+  { name: "NVIDIA RTX 5070 Ti" },
+  { name: "NVIDIA RTX 5080" },
+  { name: "NVIDIA RTX 5090" }
 ];
 
 const CPU_UPGRADES = [
-  { minTier: 4, name: "Intel Core i5-12400F", price: "$120-140" },
-  { minTier: 5, name: "AMD Ryzen 5 5600", price: "$110-130" },
-  { minTier: 6, name: "Intel Core i5-13600K", price: "$250-280" },
-  { minTier: 6.5, name: "AMD Ryzen 7 5800X3D", price: "$220-250" },
-  { minTier: 7, name: "Intel Core i7-13700K", price: "$330-360" },
-  { minTier: 7.5, name: "AMD Ryzen 7 7800X3D", price: "$380-420" },
-  { minTier: 8, name: "Intel Core i9-14900K", price: "$500-550" },
-  { minTier: 8.3, name: "AMD Ryzen 7 9800X3D", price: "$430-470" },
-  { minTier: 8.6, name: "Intel Core Ultra 9 285K", price: "$550-600" }
+  { name: "Intel Core i5-12400F" },
+  { name: "AMD Ryzen 5 5600" },
+  { name: "Intel Core i5-14600K" },
+  { name: "AMD Ryzen 5 7600" },
+  { name: "Intel Core i7-14700K" },
+  { name: "AMD Ryzen 7 7800X3D" },
+  { name: "AMD Ryzen 7 9800X3D" }
 ];
 
 const AMAZON_TAG = "pcbuddy0df-20";
@@ -2660,19 +2663,205 @@ function getCpuTier(raw) { const k = bestKeyMatch(raw, Object.keys(CPU_TIERS)); 
 function lookupKey(raw, table) { return bestKeyMatch(raw, Object.keys(table)); }
 function getMoboInfo(raw) { const k = bestKeyMatch(raw, Object.keys(MOBO_DB)); return k ? MOBO_DB[k] : null; }
 
+GPU_UPGRADES.forEach(u => { u.minTier = getGpuTier(u.name); u.price = ""; });
+CPU_UPGRADES.forEach(u => { u.minTier = getCpuTier(u.name); u.socket = CPU_SOCKETS[lookupKey(u.name, CPU_TIERS)]; u.price = ""; });
+GPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
+CPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
+
+// Socket of the CPU currently being analyzed, so CPU picks can say whether
+// they drop into the user's existing motherboard.
+let currentCpuSocket = null;
+
 function suggestUpgrades(currentTier, table) {
-  return table.filter(u => u.minTier > (currentTier === null ? 0 : currentTier)).slice(0, 3);
+  // Only suggest parts that are a real step up (not a sidegrade).
+  const cur = currentTier === null ? 0 : currentTier;
+  let picks = table.filter(u => u.minTier >= cur + 0.4);
+  if (table === CPU_UPGRADES) {
+    picks = picks
+      .map(u => ({ ...u, price: !currentCpuSocket ? "" : u.socket === currentCpuSocket ? "fits your current motherboard" : "needs a new motherboard" }))
+      .sort((a, b) => (b.socket === currentCpuSocket) - (a.socket === currentCpuSocket) || a.minTier - b.minTier);
+  }
+  return picks.slice(0, 3);
 }
 
-function estCpuWatts(tier) { if (tier === null) return 90; return Math.round(65 + (tier - 2) * 32.4); }
-function estGpuWatts(tier) { if (tier === null) return 120; return Math.round(75 + (tier - 1.5) * 46.9); }
+// Known full-load power for common parts (AMD package power / GPU board power).
+// Anything not listed falls back to the tier-based formula.
+const CPU_WATTS = {
+  "RYZEN 3 1200": 88,
+  "RYZEN 3 1300X": 88,
+  "RYZEN 5 1400": 88,
+  "RYZEN 5 1500X": 88,
+  "RYZEN 5 1600": 88,
+  "RYZEN 7 1700": 88,
+  "RYZEN 3 2200G": 88,
+  "RYZEN 5 2400G": 88,
+  "RYZEN 3 2300X": 88,
+  "RYZEN 5 2600": 88,
+  "RYZEN 7 2700": 88,
+  "RYZEN 3 3100": 88,
+  "RYZEN 3 3300X": 88,
+  "RYZEN 3 3200G": 88,
+  "RYZEN 5 3400G": 88,
+  "RYZEN 5 3500": 88,
+  "RYZEN 5 3500X": 88,
+  "RYZEN 5 3600": 88,
+  "RYZEN 7 3700X": 88,
+  "RYZEN 5 4500": 88,
+  "RYZEN 5 4600G": 88,
+  "RYZEN 5 5500": 88,
+  "RYZEN 5 5600G": 88,
+  "RYZEN 5 5600": 88,
+  "RYZEN 5 5600X": 88,
+  "RYZEN 7 5700G": 88,
+  "RYZEN 7 5700X": 88,
+  "RYZEN 5 7500F": 88,
+  "RYZEN 5 7600": 88,
+  "RYZEN 7 7700": 88,
+  "RYZEN 9 7900": 88,
+  "RYZEN 5 8400F": 88,
+  "RYZEN 5 8500G": 88,
+  "RYZEN 5 8600G": 88,
+  "RYZEN 7 8700F": 88,
+  "RYZEN 7 8700G": 88,
+  "RYZEN 5 9600X": 88,
+  "RYZEN 7 9700X": 88,
+  "RYZEN 5 1600X": 128,
+  "RYZEN 7 1700X": 128,
+  "RYZEN 7 1800X": 128,
+  "RYZEN 5 2600X": 142,
+  "RYZEN 7 2700X": 142,
+  "RYZEN 5 3600X": 142,
+  "RYZEN 5 3600XT": 142,
+  "RYZEN 7 3800X": 142,
+  "RYZEN 7 3800XT": 142,
+  "RYZEN 9 3900X": 142,
+  "RYZEN 9 3900XT": 142,
+  "RYZEN 9 3950X": 142,
+  "RYZEN 7 5700X3D": 142,
+  "RYZEN 7 5800X": 142,
+  "RYZEN 7 5800X3D": 142,
+  "RYZEN 9 5900X": 142,
+  "RYZEN 9 5950X": 142,
+  "RYZEN 5 7600X": 142,
+  "RYZEN 7 7700X": 142,
+  "RYZEN 7 7800X3D": 140,
+  "RYZEN 7 9800X3D": 140,
+  "RYZEN 9 7900X3D": 162,
+  "RYZEN 9 7950X3D": 162,
+  "RYZEN 9 9900X": 162,
+  "RYZEN 9 7900X": 230,
+  "RYZEN 9 7950X": 230,
+  "RYZEN 9 9950X": 230,
+  "RYZEN 9 9950X3D": 230,
+  "ATHLON 200GE": 45,
+  "ATHLON 240GE": 45,
+  "ATHLON 3000G": 45,
+  "FX-4300": 95,
+  "FX-6300": 95,
+  "FX-8320": 125,
+  "FX-8350": 125,
+  "FX-9590": 220
+};
+const GPU_WATTS = {
+  "GTX 1050": 75,
+  "GTX 1050 TI": 75,
+  "GTX 1060": 120,
+  "GTX 1060 3GB": 120,
+  "GTX 1060 6GB": 120,
+  "GTX 1070": 150,
+  "GTX 1070 TI": 180,
+  "GTX 1080": 180,
+  "GTX 1080 TI": 250,
+  "GTX 1650": 75,
+  "GTX 1650 SUPER": 100,
+  "GTX 1660": 120,
+  "GTX 1660 SUPER": 125,
+  "GTX 1660 TI": 120,
+  "RTX 2060": 160,
+  "RTX 2060 SUPER": 175,
+  "RTX 2070": 175,
+  "RTX 2070 SUPER": 215,
+  "RTX 2080": 215,
+  "RTX 2080 SUPER": 250,
+  "RTX 2080 TI": 250,
+  "RTX 3050": 130,
+  "RTX 3060": 170,
+  "RTX 3060 12GB": 170,
+  "RTX 3060 TI": 200,
+  "RTX 3070": 220,
+  "RTX 3070 TI": 290,
+  "RTX 3080": 320,
+  "RTX 3080 10GB": 320,
+  "RTX 3080 12GB": 350,
+  "RTX 3080 TI": 350,
+  "RTX 3090": 350,
+  "RTX 3090 TI": 450,
+  "RTX 4060": 115,
+  "RTX 4060 TI": 160,
+  "RTX 4060 TI 16GB": 165,
+  "RTX 4070": 200,
+  "RTX 4070 SUPER": 220,
+  "RTX 4070 TI": 285,
+  "RTX 4070 TI SUPER": 285,
+  "RTX 4080": 320,
+  "RTX 4080 SUPER": 320,
+  "RTX 4090": 450,
+  "RTX 5050": 130,
+  "RTX 5060": 145,
+  "RTX 5060 TI 8GB": 180,
+  "RTX 5060 TI 16GB": 180,
+  "RTX 5070": 250,
+  "RTX 5070 TI": 300,
+  "RTX 5080": 360,
+  "RTX 5090": 575,
+  "RX 6600": 132,
+  "RX 6600 XT": 160,
+  "RX 6650 XT": 180,
+  "RX 6700 XT": 230,
+  "RX 6750 XT": 250,
+  "RX 6800": 250,
+  "RX 6800 XT": 300,
+  "RX 6900 XT": 300,
+  "RX 6950 XT": 335,
+  "RX 7600": 165,
+  "RX 7600 XT": 190,
+  "RX 7700 XT": 245,
+  "RX 7800 XT": 263,
+  "RX 7900 GRE": 260,
+  "RX 7900 XT": 315,
+  "RX 7900 XTX": 355,
+  "RX 9060 XT": 160,
+  "RX 9070": 220,
+  "RX 9070 XT": 304,
+  "ARC B570": 150,
+  "ARC B580": 190,
+  "ARC A750": 225,
+  "ARC A770": 225
+};
+
+function estCpuWatts(tier, name) {
+  const key = name ? lookupKey(name, CPU_TIERS) : null;
+  if (key && CPU_WATTS[key]) return CPU_WATTS[key];
+  if (tier === null) return 90;
+  let w = Math.round(65 + (tier - 2) * 32.4);
+  // Locked (non-K) Intel chips run at lower power limits than the formula implies.
+  if (key && /^I[35]-\d+[A-Z]?$/.test(key) && !/K/.test(key.split("-")[1])) w = Math.min(w, 130);
+  if (key && /^I[79]-\d+[A-Z]?$/.test(key) && !/K|X/.test(key.split("-")[1])) w = Math.min(w, 200);
+  return w;
+}
+function estGpuWatts(tier, name) {
+  const key = name ? lookupKey(name, GPU_TIERS) : null;
+  if (key && GPU_WATTS[key]) return GPU_WATTS[key];
+  if (tier === null) return 120;
+  return Math.round(75 + (tier - 1.5) * 46.9);
+}
 function cpuPrice(tier) { if (tier === null) return 0; return Math.round((12 * Math.pow(tier, 1.65)) / 5) * 5; }
 function gpuPrice(tier) { if (tier === null) return 0; return Math.round((40 + Math.pow(tier, 1.75) * 20) / 5) * 5; }
 
-function psuShortfall(cpuTierVal, gpuTierVal, currentPsu) {
+function psuShortfall(cpuTierVal, gpuTierVal, currentPsu, cpuName, gpuName) {
   if (!currentPsu || currentPsu === "notsure") return null;
-  const cpuW = estCpuWatts(cpuTierVal);
-  const gpuW = estGpuWatts(gpuTierVal);
+  const cpuW = estCpuWatts(cpuTierVal, cpuName);
+  const gpuW = estGpuWatts(gpuTierVal, gpuName);
   const estimatedDraw = cpuW + gpuW + 90;
   const recommendedPsu = Math.ceil((estimatedDraw * 1.3) / 50) * 50;
   const psuW = currentPsu === "1000" ? 1000 : parseInt(currentPsu, 10);
@@ -2840,6 +3029,7 @@ function renderResults(inputs) {
   const cpuTier = cpuInput ? getCpuTier(cpuInput) : null;
   const gpuTier = gpuInput ? getGpuTier(gpuInput) : null;
   const cpuKey = cpuInput ? lookupKey(cpuInput, CPU_TIERS) : null;
+  currentCpuSocket = cpuKey ? CPU_SOCKETS[cpuKey] : null;
   const moboInfo = moboInput ? getMoboInfo(moboInput) : null;
   const req = USECASE_REQUIREMENTS[usecase];
   let scorePenalty = 0;
@@ -2890,7 +3080,7 @@ function renderResults(inputs) {
       });
       scorePenalty += 8;
       if (cpuSuggestions.length) {
-        const shortfall = psuShortfall(cpuSuggestions[0].minTier, gpuTier, psu);
+        const shortfall = psuShortfall(cpuSuggestions[0].minTier, gpuTier, psu, cpuSuggestions[0].name, gpuInput);
         if (shortfall) {
           recs.push({
             text: `Also worth budgeting for: a CPU like ${cpuSuggestions[0].name} paired with your current GPU would draw roughly ${shortfall.estimatedDraw}W under load — above what your ${shortfall.psuW}W power supply comfortably handles. You'd want at least a ${shortfall.recommendedPsu}W unit alongside that CPU upgrade.`,
@@ -2907,7 +3097,7 @@ function renderResults(inputs) {
       });
       scorePenalty += 8;
       if (gpuSuggestions.length) {
-        const shortfall = psuShortfall(cpuTier, gpuSuggestions[0].minTier, psu);
+        const shortfall = psuShortfall(cpuTier, gpuSuggestions[0].minTier, psu, cpuInput, gpuSuggestions[0].name);
         if (shortfall) {
           recs.push({
             text: `Also worth budgeting for: a GPU like ${gpuSuggestions[0].name} would push your estimated draw to roughly ${shortfall.estimatedDraw}W under load — above what your ${shortfall.psuW}W power supply comfortably handles. You'd want at least a ${shortfall.recommendedPsu}W unit alongside that GPU upgrade.`,
@@ -2968,7 +3158,7 @@ function renderResults(inputs) {
     recs.push({
       text: "You're running on a hard drive only. Switching to an NVMe SSD is one of the biggest quality-of-life upgrades available — much faster boot times, load times, and general responsiveness.",
       type: "priority",
-      suggestions: [{ name: `NVMe SSD (${storageCap >= 1024 ? "1TB" : "500GB"})`, price: storageCap >= 1024 ? "$60-80" : "$35-45" }]
+      suggestions: [{ name: `NVMe SSD (${storageCap >= 1024 ? "1TB" : "500GB"})`, price: "" }]
     });
     scorePenalty += 10;
   } else if (storageCap <= 256) {
@@ -2981,8 +3171,8 @@ function renderResults(inputs) {
 
   // ---- Power supply ----
   if (cpuTier !== null || gpuTier !== null) {
-    const cpuW = estCpuWatts(cpuTier);
-    const gpuW = estGpuWatts(gpuTier);
+    const cpuW = estCpuWatts(cpuTier, cpuInput);
+    const gpuW = estGpuWatts(gpuTier, gpuInput);
     const overhead = 90;
     const estimatedDraw = cpuW + gpuW + overhead;
     const recommendedPsu = Math.ceil((estimatedDraw * 1.3) / 50) * 50;
@@ -3006,7 +3196,7 @@ function renderResults(inputs) {
   }
 
   // ---- Cooling ----
-  if (cpuTier !== null && cpuTier >= 6.5 && cooling === "stock") {
+  if (cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140 && cooling === "stock") {
     recs.push({
       text: `Your CPU (${cpuInput}) runs hot under load, and a stock cooler will likely cause thermal throttling, especially during longer gaming or rendering sessions. An aftermarket cooler would let it sustain higher clocks.`,
       type: "priority",
@@ -3048,7 +3238,7 @@ function renderResults(inputs) {
   const gpuSub = gpuTier !== null ? Math.round(Math.min(gpuTier / 11.5, 1) * 100) : null;
   const ramSub = ram >= 32 ? 100 : ram === 16 ? 75 : ram === 8 ? 40 : 20;
   const stoSub = storageType === "nvme_ssd" ? (storageCap >= 512 ? 100 : 80) : storageType === "sata_ssd" ? 60 : 30;
-  const coolSub = cooling === "aio" ? 100 : cooling === "air" ? 80 : (cpuTier !== null && cpuTier >= 6.5 ? 40 : 70);
+  const coolSub = cooling === "aio" ? 100 : cooling === "air" ? 80 : (cpuTier !== null && estCpuWatts(cpuTier, cpuInput) >= 140 ? 40 : 70);
 
   const subs = [
     { label: "CPU", val: cpuSub }, { label: "GPU", val: gpuSub }, { label: "RAM", val: ramSub },
@@ -3115,7 +3305,7 @@ function renderResults(inputs) {
       const ul = document.createElement("ul");
       r.suggestions.forEach(s => {
         const li = document.createElement("li");
-        li.innerHTML = `<span>${s.name}</span><span class="price">(${s.price})</span><a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a>`;
+        li.innerHTML = `<span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a>`;
         ul.appendChild(li);
       });
       item.appendChild(ul);
@@ -3152,7 +3342,7 @@ function renderResults(inputs) {
       ${bvRows}
       <div class="v-total"><span>Total</span><span>$${bv.total}</span></div>
     </div>
-    <div class="bv-note">Very rough ballpark (formula-based, not a live price quote) — real prices vary a lot by condition, used vs. new, and timing.</div>
+    <div class="bv-note">Very rough ballpark (formula-based, not a live price quote). GPU, RAM and SSD prices have been unusually high and volatile in 2026, so real prices can be well above this.</div>
   `;
   results.appendChild(bvBlock);
 
@@ -3211,26 +3401,26 @@ function renderResults(inputs) {
     }
 
     let html = `<div class="rail">`;
-    let plannedGpuTier = gpuTier;
-    let plannedCpuTier = cpuTier;
+    let plannedGpuTier = gpuTier, plannedGpuName = gpuInput;
+    let plannedCpuTier = cpuTier, plannedCpuName = cpuInput;
 
     if (needsGpu) {
       const filtered = suggestUpgrades(gpuTier, GPU_UPGRADES).filter(u => u.minTier >= gpuReq - 0.5);
       const picks = (filtered.length ? filtered : suggestUpgrades(gpuTier, GPU_UPGRADES)).slice(0, 2);
-      const list = picks.map(s => `<li><span>${s.name}</span><span class="price">(${s.price})</span><a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
+      const list = picks.map(s => `<li><span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
       html += `<div class="rail-item is-priority"><p>To hit ~${targetFps} FPS in ${game.name} at ${RES_LABELS[planRes]}, your GPU needs to be stronger.</p><ul>${list}</ul></div>`;
-      if (picks.length) plannedGpuTier = picks[0].minTier;
+      if (picks.length) { plannedGpuTier = picks[0].minTier; plannedGpuName = picks[0].name; }
     }
     if (needsCpu) {
       const filtered = suggestUpgrades(cpuTier, CPU_UPGRADES).filter(u => u.minTier >= cpuReq - 0.5);
       const picks = (filtered.length ? filtered : suggestUpgrades(cpuTier, CPU_UPGRADES)).slice(0, 2);
-      const list = picks.map(s => `<li><span>${s.name}</span><span class="price">(${s.price})</span><a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
+      const list = picks.map(s => `<li><span>${s.name}</span>${s.price ? `<span class="price">(${s.price})</span>` : ""}<a class="shop-link" href="${shopLink(s.name)}" target="_blank" rel="noopener noreferrer sponsored">View price</a></li>`).join("");
       html += `<div class="rail-item is-priority"><p>Your CPU would also need to be stronger to sustain ~${targetFps} FPS.</p><ul>${list}</ul></div>`;
-      if (picks.length) plannedCpuTier = picks[0].minTier;
+      if (picks.length) { plannedCpuTier = picks[0].minTier; plannedCpuName = picks[0].name; }
     }
 
     // Does the upgraded combo outgrow the current PSU?
-    const shortfall = psuShortfall(plannedCpuTier, plannedGpuTier, psu);
+    const shortfall = psuShortfall(plannedCpuTier, plannedGpuTier, psu, plannedCpuName, plannedGpuName);
     if (shortfall) {
       html += `<div class="rail-item is-warn"><p>That combo would draw roughly ${shortfall.estimatedDraw}W under load — above what your ${shortfall.psuW}W power supply comfortably handles. Budget for at least a ${shortfall.recommendedPsu}W supply too.</p></div>`;
     }
