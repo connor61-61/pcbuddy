@@ -26,6 +26,8 @@ table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;
 .g{color:var(--signal)}.w{color:var(--warn)}.b{color:var(--alert)}
 .cta{display:inline-block;margin-top:22px;padding:14px 22px;background:linear-gradient(90deg,var(--copper),var(--copper2));color:#0a0d0a;font-weight:600;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
 .links{columns:2;padding-left:18px}.links a,a{color:var(--copper)}footer{margin-top:26px;text-align:center;font-size:12.5px;color:#6b7180}
+.top nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 16px}.top nav a{margin-left:0}.top nav a.cur{color:var(--text);box-shadow:0 2px 0 var(--copper)}.top nav .themebtn{margin-left:0}
+@media(max-width:560px){.top{align-items:flex-start;gap:12px}.top nav{gap:6px 12px;font-size:13px}}
 .hero{margin:-36px -40px 22px;padding:34px 40px 26px;background:linear-gradient(135deg,hsl(var(--h) 45% 17%),hsl(calc(var(--h) + 35) 35% 9%));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border:1px solid hsl(var(--h) 60% 60% / .25);border-radius:50%;box-shadow:0 0 0 30px hsl(var(--h) 60% 60% / .05),0 0 0 70px hsl(var(--h) 60% 60% / .04)}
 .hero .cat{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:hsl(var(--h) 70% 72%)}
@@ -50,7 +52,7 @@ html[data-theme="light"] .cta{color:#fff}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="/">PCBuddy</a><nav><a href="/play/">Play</a><a href="/games/">Games</a><a href="/how-it-works/">How we estimate</a><button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
+<div class="top"><a href="/" class="logo">PCBuddy</a><nav><a href="/">← Check my PC</a><a href="/play/">Play</a><a href="/games/" class="cur" aria-current="page">Games</a><a href="/how-it-works/">How we estimate</a><button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
 <main class="panel">
 
 <div class="hero" style="--h:14"><div class="cat">Demanding AAA</div><h1>Can my PC run Helldivers 2?</h1><div><span class="badge b2">Needs a mid-range GPU</span></div></div>
