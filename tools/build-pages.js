@@ -25,6 +25,8 @@ const code = [
   grab(/const SETTINGS = \{[\s\S]*?\n\};/, "SETTINGS"),
   grab(/const RES_SCALE = \{[^\n]*\};/, "RES_SCALE"),
   grab(/const PRICES_CHECKED = "[^"]*";/, "PRICES_CHECKED"),
+  grab(/const CPU_FPS_BASE = [^\n]*/, "CPU_FPS_BASE"),
+  grab(/function cpuFps\([^\n]*/, "cpuFps"),
   grab(/function fpsRaw\([\s\S]*?\n\}/, "fpsRaw"),
   grab(/function fpsForGame\([\s\S]*?\n\}/, "fpsForGame"),
   grab(/const CPU_SOCKETS = \{[\s\S]*?\n\};/, "CPU_SOCKETS"),
@@ -35,7 +37,7 @@ const code = [
   grab(/const BOARD_USD = \{[^\n]*\};/, "BOARD_USD"),
   grab(/const RAM_USD = \{[^\n]*\};/, "RAM_USD"),
   grab(/const COOLER_USD = \d+;/, "COOLER_USD"),
-  "this.out = { GPU_TIERS, CPU_TIERS, GAMES, SETTINGS, RES_SCALE, PRICES_CHECKED, fpsForGame, fpsRaw, CPU_SOCKETS, GPU_UPGRADES, CPU_UPGRADES, USED_GPUS, RAM_TYPE, BOARD_USD, RAM_USD, COOLER_USD };"
+  "this.out = { cpuFps, GPU_TIERS, CPU_TIERS, GAMES, SETTINGS, RES_SCALE, PRICES_CHECKED, fpsForGame, fpsRaw, CPU_SOCKETS, GPU_UPGRADES, CPU_UPGRADES, USED_GPUS, RAM_TYPE, BOARD_USD, RAM_USD, COOLER_USD };"
 ].join("\n");
 const ctx = {};
 vm.runInNewContext(code, ctx);
@@ -54,7 +56,7 @@ const CPUS = ["I5-4690", "RYZEN 5 2600", "I5-10400F", "RYZEN 5 3600", "RYZEN 5 5
 const pretty = k => k.replace(/^I([3579])-/, "Core i$1-").replace(/\bTI\b/g, "Ti").replace(/SUPER/g, "Super")
   .replace(/^RYZEN/, "Ryzen").replace(/^(RX|RTX|GTX) /, "$1 ");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const cpuOnlyFps = (g, cpuKey) => Math.round(Math.min(60 * Math.pow(CPU_TIERS[cpuKey] / g.cpuReq, 0.8), g.cap || 400) / 5) * 5;
+const cpuOnlyFps = (g, cpuKey) => Math.round(Math.min(ctx.out.cpuFps(CPU_TIERS[cpuKey], g.cpuReq), g.cap || 400) / 5) * 5;
 const fmt = (g, f) => f >= (g.cap || 400) ? `${f}${g.cap ? " (cap)" : "+"}` : String(f);
 
 const FONT = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">`;
@@ -216,7 +218,7 @@ write("how-it-works/index.html", page("How PCBuddy estimates FPS, bottlenecks an
 
 // ---------- Play page (mini games) ----------
 {
-  const fnSrc = [grab(/function fpsRaw\([\s\S]*?\n\}/, "fpsRaw"), grab(/function fpsForGame\([\s\S]*?\n\}/, "fpsForGame")].join("\n");
+  const fnSrc = [grab(/const CPU_FPS_BASE = [^\n]*/, "CPU_FPS_BASE"), grab(/function cpuFps\([^\n]*/, "cpuFps"), grab(/function fpsRaw\([\s\S]*?\n\}/, "fpsRaw"), grab(/function fpsForGame\([\s\S]*?\n\}/, "fpsForGame")].join("\n");
   const cpus = O.CPU_UPGRADES.map(c => { const k = keyFor(c.name, CPU_TIERS); const socket = O.CPU_SOCKETS[k]; const ramType = O.RAM_TYPE[socket];
     return { name: c.name, usd: c.usd, tier: CPU_TIERS[k], socket, board: O.BOARD_USD[socket], ram: O.RAM_USD[ramType][16], ramType, cooler: c.cooler ? 0 : O.COOLER_USD }; });
   const gpus = O.GPU_UPGRADES.map(g => ({ name: g.name.replace(/^(NVIDIA|AMD|Intel) /, ""), usd: g.usd, tier: GPU_TIERS[keyFor(g.name, GPU_TIERS)], used: false }))

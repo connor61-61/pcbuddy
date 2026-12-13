@@ -946,33 +946,33 @@ const CPU_TIERS = {
   "RYZEN 3 1300X": 2.3,
   "RYZEN 5 1400": 2.7,
   "RYZEN 5 1500X": 3.0,
-  "RYZEN 5 1600": 3.4,
-  "RYZEN 5 1600X": 3.6,
-  "RYZEN 7 1700": 3.8,
-  "RYZEN 7 1700X": 3.9,
-  "RYZEN 7 1800X": 4.1,
+  "RYZEN 5 1600": 3.0,
+  "RYZEN 5 1600X": 3.2,
+  "RYZEN 7 1700": 3.3,
+  "RYZEN 7 1700X": 3.4,
+  "RYZEN 7 1800X": 3.5,
   "RYZEN 3 2200G": 2.6,
   "RYZEN 5 2400G": 3.0,
   "RYZEN 3 2300X": 2.9,
-  "RYZEN 5 2600": 4.0,
-  "RYZEN 5 2600X": 4.2,
-  "RYZEN 7 2700": 4.3,
-  "RYZEN 7 2700X": 4.5,
-  "RYZEN 3 3100": 3.6,
-  "RYZEN 3 3300X": 4.2,
+  "RYZEN 5 2600": 3.5,
+  "RYZEN 5 2600X": 3.7,
+  "RYZEN 7 2700": 3.7,
+  "RYZEN 7 2700X": 3.9,
+  "RYZEN 3 3100": 3.4,
+  "RYZEN 3 3300X": 3.9,
   "RYZEN 3 3200G": 2.8,
   "RYZEN 5 3400G": 3.2,
-  "RYZEN 5 3500": 4.3,
-  "RYZEN 5 3500X": 4.5,
-  "RYZEN 5 3600": 4.9,
-  "RYZEN 5 3600X": 5.0,
-  "RYZEN 5 3600XT": 5.1,
-  "RYZEN 7 3700X": 5.2,
-  "RYZEN 7 3800X": 5.4,
-  "RYZEN 7 3800XT": 5.5,
-  "RYZEN 9 3900X": 5.8,
-  "RYZEN 9 3900XT": 5.9,
-  "RYZEN 9 3950X": 6.2,
+  "RYZEN 5 3500": 3.9,
+  "RYZEN 5 3500X": 4.0,
+  "RYZEN 5 3600": 4.3,
+  "RYZEN 5 3600X": 4.4,
+  "RYZEN 5 3600XT": 4.5,
+  "RYZEN 7 3700X": 4.5,
+  "RYZEN 7 3800X": 4.6,
+  "RYZEN 7 3800XT": 4.7,
+  "RYZEN 9 3900X": 4.8,
+  "RYZEN 9 3900XT": 4.9,
+  "RYZEN 9 3950X": 5.0,
   "RYZEN 5 4500": 4.7,
   "RYZEN 5 4600G": 4.6,
   "RYZEN 5 5500": 5.1,
@@ -2831,7 +2831,7 @@ const USECASE_REQUIREMENTS = {
 };
 
 const GAMES = [
-  { name: "Fortnite", slug: "fortnite", cat: "popular", gpuReq1080: 1.3, cpuReq: 1.7 },
+  { name: "Fortnite", slug: "fortnite", cat: "popular", gpuReq1080: 1.3, cpuReq: 2.4 },
   { name: "Valorant", slug: "valorant", cat: "esports", gpuReq1080: 1.0, cpuReq: 0.9 },
   { name: "Counter-Strike 2", slug: "counter-strike-2", cat: "esports", gpuReq1080: 1.0, cpuReq: 1.2 },
   { name: "League of Legends", slug: "league-of-legends", cat: "esports", gpuReq1080: 0.4, cpuReq: 0.8 },
@@ -3087,6 +3087,11 @@ USED_GPUS.sort((a, b) => a.minTier - b.minTier);
 GPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
 CPU_UPGRADES.sort((a, b) => a.minTier - b.minTier);
 
+// 4-core/4-thread chips (and 2-core/4-thread i3s): fine for esports, stutter in newer games.
+function fourThreadCpu(key) {
+  return /^I5-[2-7]\d{3}/.test(key) || /^I3-[2-9]\d{3}/.test(key) || ["RYZEN 3 1200", "RYZEN 3 1300X", "RYZEN 3 2200G", "RYZEN 3 2300X", "RYZEN 3 3200G", "FX-4300"].includes(key);
+}
+
 // Socket of the CPU currently being analyzed, so CPU picks can say whether
 // they drop into the user's existing motherboard.
 let currentCpuSocket = null;
@@ -3324,12 +3329,18 @@ function psuShortfall(cpuTierVal, gpuTierVal, currentPsu, cpuName, gpuName) {
 
 // ================= FPS estimation =================
 
+// CPU side: how many FPS a CPU can prepare per second. Calibrated against
+// CPU-limited 1080p benchmarks (e.g. Cyberpunk 2077: i5-4690 ~50, i5-12400F
+// ~115 FPS). The steeper curve reflects how much newer CPUs pull ahead.
+const CPU_FPS_BASE = 104, CPU_FPS_EXP = 1.2;
+function cpuFps(cpuTier, cpuReq) { return CPU_FPS_BASE * Math.pow(Math.max(cpuTier, 0.1) / cpuReq, CPU_FPS_EXP); }
+
 function fpsRaw(game, resKey, cpuTier, gpuTier, setKey) {
   const set = SETTINGS[setKey] || SETTINGS.high;
   const gpuReq = game.gpuReq1080 * RES_SCALE[resKey] * set.gpu;
   const cpuReq = game.cpuReq * set.cpu;
   const fpsGpu = 60 * Math.pow(Math.max(gpuTier, 0.1) / gpuReq, 0.9);
-  const fpsCpu = 60 * Math.pow(Math.max(cpuTier, 0.1) / cpuReq, 0.8);
+  const fpsCpu = cpuFps(cpuTier, cpuReq);
   return Math.max(Math.min(fpsGpu, fpsCpu, game.cap || 400), 5);
 }
 
@@ -3341,7 +3352,7 @@ function bottleneckInfo(cpuTier, gpuTier, resKey, setKey) {
   let lc = 0, lg = 0;
   GAMES.forEach(g => {
     const cap = g.cap || 400;
-    lc += Math.log(Math.min(60 * Math.pow(Math.max(cpuTier, 0.1) / (g.cpuReq * set.cpu), 0.8), cap));
+    lc += Math.log(Math.min(cpuFps(cpuTier, g.cpuReq * set.cpu), cap));
     lg += Math.log(Math.min(60 * Math.pow(Math.max(gpuTier, 0.1) / (g.gpuReq1080 * RES_SCALE[resKey] * set.gpu), 0.9), cap));
   });
   const cpuF = Math.round(Math.exp(lc / GAMES.length)), gpuF = Math.round(Math.exp(lg / GAMES.length));
@@ -3357,7 +3368,7 @@ function fpsForGame(game, resKey, cpuTier, gpuTier, setKey) {
 function requiredTierForFps(game, resKey, targetFps, setKey) {
   const set = SETTINGS[setKey || "high"] || SETTINGS.high;
   const gpuReq = game.gpuReq1080 * RES_SCALE[resKey] * set.gpu * Math.pow(targetFps / 60, 1 / 0.9);
-  const cpuReq = game.cpuReq * set.cpu * Math.pow(targetFps / 60, 1 / 0.8);
+  const cpuReq = game.cpuReq * set.cpu * Math.pow(targetFps / CPU_FPS_BASE, 1 / CPU_FPS_EXP);
   return { gpuReq, cpuReq };
 }
 
@@ -3574,6 +3585,9 @@ function renderResults(inputs) {
           });
         }
       }
+    } else if (bn.limit === "gpu" && (gpuTier >= 9 || (resNow === "4k" && gpuTier >= req.gpu))) {
+      // A fast card being the limit is normal (especially at 4K) — not a problem to fix.
+      recs.push({ text: `Your ${gpuInput} is doing most of the work at ${RES_LABELS[resNow]}, which is normal for a strong card — your ${cpuInput} keeps up fine.`, type: "good" });
     } else if (bn.limit === "gpu") {
       const gpuSuggestions = suggestUpgrades(gpuTier, GPU_UPGRADES);
       recs.push({
@@ -3702,6 +3716,11 @@ function renderResults(inputs) {
     recs.push({ text: "Stock cooling is fine for your current CPU's power draw.", type: "good" });
   }
 
+  // ---- 4-thread CPUs: averages hide the stutter they cause in newer games ----
+  if (cpuKey && fourThreadCpu(cpuKey) && usecase !== "productivity") {
+    recs.push({ text: `Your ${cpuInput} only has 4 threads, so newer games (Warzone, Battlefield 6, Cyberpunk) tend to stutter even when the average FPS looks OK. This is the main reason to upgrade the CPU.`, type: gpuTier !== null && gpuTier >= 2.5 ? "priority" : "warn", suggestions: suggestUpgrades(cpuTier, CPU_UPGRADES).slice(0, 2) });
+  }
+
   // ---- Monitor ----
   const hz = currentHz();
   const monRes = RES_FROM_USECASE[usecase];
@@ -3795,9 +3814,14 @@ function renderResults(inputs) {
     const note = bnData.limit === "cpu" ? `Your graphics card could push about ${bnData.gpuF} FPS on average, but your CPU can only feed it about ${bnData.cpuF}. A faster GPU alone won't help much — upgrade the CPU first.`
       : bnData.limit === "gpu" ? `Your CPU could feed about ${bnData.cpuF} FPS on average, but your graphics card tops out around ${bnData.gpuF}. A GPU upgrade gives the biggest jump.`
       : `Neither part is holding the other back much at ${RES_LABELS[RES_FROM_USECASE[usecase]]}. Upgrading either one helps, but you'd get the most from upgrading both over time.`;
-    bnHtml = `<div class="bn"><div class="bn-title" style="font-size:12.5px;color:var(--text-dim);font-weight:500;">FPS each part can deliver (average of ${GAMES.length} games)</div>
-      ${row("CPU", bnData.cpuF, bnData.limit === "cpu", "var(--copper)")}
-      ${row("GPU", bnData.gpuF, bnData.limit === "gpu", "var(--signal)")}
+    const barColor = part => bnData.limit === part ? "var(--alert)" : "var(--signal)";
+    const explain = bnData.limit === "cpu" ? "Your CPU's number is lower, so it sets your FPS — the graphics card is waiting on it."
+      : bnData.limit === "gpu" ? "Your graphics card's number is lower, so it sets your FPS. Your CPU has room to spare."
+      : "The two numbers are close, so neither part is holding the other back.";
+    bnHtml = `<div class="bn"><div class="bn-title" style="font-size:12.5px;color:var(--text-dim);font-weight:500;">Max FPS each part could handle on its own (average of ${GAMES.length} games, ${RES_LABELS[RES_FROM_USECASE[usecase]]})</div>
+      ${row("CPU", bnData.cpuF, bnData.limit === "cpu", barColor("cpu"))}
+      ${row("GPU", bnData.gpuF, bnData.limit === "gpu", barColor("gpu"))}
+      <div class="bn-note">${explain} Higher = more headroom.</div>
       </div>`;
     bnData.title = title; bnData.note = note;
   }
@@ -3805,7 +3829,11 @@ function renderResults(inputs) {
   const scoreBlock = document.createElement("div");
   scoreBlock.className = "score-block";
   const hasFixes = recs.some(r => r.type === "priority" || r.type === "warn");
-  const verdict = bnData ? (bnData.limit === "cpu" ? "Your <strong>CPU</strong> is holding your PC back." : bnData.limit === "gpu" ? "Your <strong>graphics card</strong> is holding your PC back." : score >= 60 ? "Well balanced — no big weak spot." : "Balanced, but both parts are getting old.")
+  const fourT = cpuKey && fourThreadCpu(cpuKey) && usecase !== "productivity";
+  const strongGpuLimit = bnData && bnData.limit === "gpu" && gpuTier !== null && (gpuTier >= 9 || (RES_FROM_USECASE[usecase] === "4k" && gpuTier >= req.gpu));
+  const verdict = strongGpuLimit ? "Your graphics card sets your FPS — normal for a strong card. No weak spot."
+    : bnData && fourT && bnData.limit !== "gpu" ? "Your <strong>CPU</strong> is holding your PC back — its 4 threads cause stutter in newer games."
+    : bnData ? (bnData.limit === "cpu" ? "Your <strong>CPU</strong> is holding your PC back." : bnData.limit === "gpu" ? "Your <strong>graphics card</strong> is holding your PC back." : score >= 60 ? "Well balanced — no big weak spot." : "Balanced, but both parts are getting old.")
     : "Enter both a CPU and a graphics card for the full picture.";
   scoreBlock.innerHTML = `
     <div class="ov-top">
@@ -4578,7 +4606,8 @@ function playBootScreen(inputs) {
 function pcVizHtml(inputs, cpuTier, gpuTier, req, bn) {
   const { ram, storageType, storageCap, psu, cooling, cpuInput, gpuInput } = inputs;
   const st = {};
-  st.cpu = cpuTier === null ? ["unk", "Not recognized"] : bn && bn.limit === "cpu" ? ["bad", "Holding you back"] : cpuTier < req.cpu ? ["warn", "Below recommended"] : ["good", "Good"];
+  const fourT = cpuTier !== null && fourThreadCpu(lookupKey(cpuInput, CPU_TIERS));
+  st.cpu = cpuTier === null ? ["unk", "Not recognized"] : bn && bn.limit === "cpu" ? ["bad", "Holding you back"] : fourT ? ["bad", "Only 4 threads — stutters"] : cpuTier < req.cpu ? ["warn", "Below recommended"] : ["good", "Good"];
   st.gpu = gpuTier === null ? ["unk", "Not recognized"] : bn && bn.limit === "gpu" ? ["bad", "Holding you back"] : gpuTier < req.gpu ? ["warn", "Below recommended"] : ["good", "Good"];
   st.ram = ram <= 8 ? ["bad", `${ram}GB — too little`] : ["good", `${ram}GB`];
   st.ssd = storageType === "hdd" ? ["bad", "Hard drive — slow"] : storageCap <= 256 ? ["warn", `${storageCap}GB — small`] : ["good", storageType === "nvme_ssd" ? "NVMe SSD" : "SATA SSD"];
