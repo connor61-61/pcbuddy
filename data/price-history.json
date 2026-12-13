@@ -1,0 +1,35 @@
+{
+  "note": "New-card prices are the lowest US price listed in Tom's Hardware's GPU price index on each snapshot date. Launch price = MSRP. Updated weekly by tools/update-prices.js.",
+  "sources": {
+    "gpu": "https://www.tomshardware.com/news/lowest-gpu-prices",
+    "ram": "https://www.tomshardware.com/pc-components/ram/ram-price-index-2026-lowest-price-on-ddr5-and-ddr4-memory-of-all-capacities"
+  },
+  "gpu": {
+    "RTX 5090": { "msrp": 1999, "lowest": 1999, "snapshots": [["2026-12-03", 6499]] },
+    "RTX 5080": { "msrp": 999, "lowest": 929, "snapshots": [["2026-12-03", 2149]] },
+    "RTX 5070 Ti": { "msrp": 749, "lowest": 729, "snapshots": [["2026-12-03", 1479]] },
+    "RTX 5070": { "msrp": 549, "lowest": 479, "snapshots": [["2026-12-03", 799]] },
+    "RTX 5060 Ti 16GB": { "msrp": 429, "lowest": 379, "snapshots": [["2026-12-03", 799]] },
+    "RTX 5060 Ti 8GB": { "msrp": 379, "lowest": 319, "snapshots": [["2026-12-03", 519]] },
+    "RTX 5060": { "msrp": 299, "lowest": 279, "snapshots": [["2026-12-03", 449]] },
+    "RTX 5050": { "msrp": 249, "lowest": 229, "snapshots": [["2026-12-03", 419]] },
+    "RTX 4090": { "msrp": 1599, "lowest": 1599, "snapshots": [["2026-12-03", 4799]] },
+    "RTX 4080 Super": { "msrp": 999, "lowest": 902, "snapshots": [["2026-12-03", 1977]] },
+    "RTX 4070 Super": { "msrp": 599, "lowest": 560, "snapshots": [["2026-12-03", 1270]] },
+    "RTX 4070": { "msrp": 549, "lowest": 489, "snapshots": [["2026-12-03", 899]] },
+    "RTX 4060 Ti": { "msrp": 399, "lowest": 329, "snapshots": [["2026-12-03", 699]] },
+    "RTX 4060": { "msrp": 299, "lowest": 259, "snapshots": [["2026-12-03", 599]] },
+    "RX 9070 XT": { "msrp": 599, "lowest": 599, "snapshots": [["2026-12-03", 999]] },
+    "RX 9070": { "msrp": 549, "lowest": 494, "snapshots": [["2026-12-03", 919]] },
+    "RX 9060 XT 16GB": { "msrp": 349, "lowest": 349, "snapshots": [["2026-12-03", 739]] },
+    "RX 9060 XT 8GB": { "msrp": 299, "lowest": 259, "snapshots": [["2026-12-03", 539]] },
+    "RX 7800 XT": { "msrp": 499, "lowest": 429, "snapshots": [["2026-12-03", 928]] },
+    "RX 7600": { "msrp": 269, "lowest": 239, "snapshots": [["2026-12-03", 389]] },
+    "Arc B580": { "msrp": 250, "lowest": 229, "snapshots": [["2026-12-03", 616]] },
+    "Arc B570": { "msrp": 219, "lowest": 199, "snapshots": [["2026-12-03", 479]] }
+  },
+  "ram": {
+    "32GB DDR5 kit": { "points": [["2025-10-15", 150, "approx. $100–200 (Tom's Hardware)"], ["2026-10-26", 439, null]] },
+    "32GB DDR4 kit": { "points": [["2025-10-15", 75, "approx. $60–90 (Tom's Hardware)"], ["2026-01-15", 165, "approx. $150–180 (Tom's Hardware)"], ["2026-10-26", 209, null]] }
+  }
+}

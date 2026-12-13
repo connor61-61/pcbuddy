@@ -114,11 +114,11 @@ ${CSS}
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="/" class="logo">PCBuddy</a><nav>${[["/", "← Check my PC"], ["/play/", "Play"], ["/games/", "Games"], ["/how-it-works/", "How we estimate"]].map(([h, l]) => `<a href="${h}"${h !== "/" && canonicalPath.startsWith(h) ? ' class="cur" aria-current="page"' : ""}>${l}</a>`).join("")}<button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
+<div class="top"><a href="/" class="logo">PCBuddy</a><nav>${[["/", "← Check my PC"], ["/prices/", "Prices"], ["/play/", "Play"], ["/games/", "Games"], ["/how-it-works/", "How we estimate"]].map(([h, l]) => `<a href="${h}"${h !== "/" && canonicalPath.startsWith(h) ? ' class="cur" aria-current="page"' : ""}>${l}</a>`).join("")}<button type="button" class="themebtn" id="themebtn">Light mode</button></nav></div>
 <main class="panel">
 ${body}
 </main>
-<footer>Estimates, not benchmarks — see <a href="/how-it-works/">how we estimate</a>. Data last checked ${esc(PRICES_CHECKED)}.<br>PCBuddy is free and runs entirely in your browser.</footer>
+<footer>Estimates, not benchmarks — see <a href="/how-it-works/">how we estimate</a>. Data last checked ${esc(PRICES_CHECKED)}.<br>PCBuddy is free and runs entirely in your browser. As an Amazon Associate I earn from qualifying purchases.</footer>
 </div>
 <script>
 (function(){var b=document.getElementById("themebtn");function s(t){document.documentElement.setAttribute("data-theme",t);b.textContent=t==="light"?"Dark mode":"Light mode";}
@@ -251,8 +251,41 @@ const PLAY = ${JSON.stringify(data)};
 <script src="/play/play.js"></script>`));
 }
 
+// ---------- Prices page ----------
+{
+  const hist = JSON.parse(fs.readFileSync(path.join(ROOT, "data/price-history.json"), "utf8"));
+  const lastDate = Object.values(hist.gpu).map(c => c.snapshots[c.snapshots.length - 1][0]).sort().pop();
+  const nice = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); };
+  write("prices/index.html", page("PC part prices 2026: how far above launch price GPUs and RAM sell — PCBuddy",
+    "Charts of 2026 graphics card and RAM prices: how far above launch price each GPU sells today, RAM price history, and weekly price tracking.", "/prices/", `
+<h1>PC part prices right now</h1>
+<p>Graphics card and memory prices have jumped in 2026, largely because of the memory shortage. These charts show how big the jump is, and track prices every week.</p>
+<div class="answer">On average, the graphics cards below sell for <strong id="markup-headline">—</strong> above their launch price. Latest prices: ${esc(nice(lastDate))}.</div>
+<h2>How far above launch price each graphics card sells</h2>
+<p class="dim">Lowest US price for a new card vs. its launch price (MSRP). Hover or tap a bar for the numbers.</p>
+<div class="pchart" id="markup-chart"></div>
+<details class="ptable"><summary>Show as a table</summary><div id="markup-table"></div></details>
+<h2>Graphics card prices week by week</h2>
+<p class="dim">Pick a card. The dashed line is its launch price. Weekly prices so far: <span id="hist-count">1</span>.</p>
+<select id="hist-card" aria-label="Graphics card"></select>
+<div class="pchart" id="hist-chart"></div>
+<p class="dim" id="hist-note"></p>
+<details class="ptable"><summary>Show as a table</summary><div id="hist-table"></div></details>
+<h2>32GB RAM kit prices</h2>
+<p class="dim">Lowest US price for a 2×16GB kit. Hollow points are approximate — the source gave a price range, so we plot the middle.</p>
+<div class="plegend" id="ram-legend"></div>
+<div class="pchart" id="ram-chart"></div>
+<details class="ptable"><summary>Show as a table</summary><div id="ram-table"></div></details>
+<h2>Where the numbers come from</h2>
+<p>New graphics card prices, launch prices and lowest-ever prices: <a href="${esc(hist.sources.gpu)}" rel="noopener">Tom's Hardware GPU price index</a>. RAM prices: <a href="${esc(hist.sources.ram)}" rel="noopener">Tom's Hardware RAM price index</a>. Prices are checked weekly; they're the lowest price listed on that date and can change within hours.</p>
+<a class="cta" href="/">See what upgrade your PC needs →</a>
+<link rel="stylesheet" href="/prices/prices.css">
+<script>window.PRICE_DATA = ${JSON.stringify(hist).replace(/</g, "\\u003c")};</script>
+<script src="/prices/prices.js"></script>`));
+}
+
 // ---------- robots / sitemap ----------
-const urls = ["/", "/play/", "/games/", "/how-it-works/", ...GAMES.map(g => `/games/${g.slug}/`)];
+const urls = ["/", "/prices/", "/play/", "/games/", "/how-it-works/", ...GAMES.map(g => `/games/${g.slug}/`)];
 write("robots.txt", `User-agent: *\nAllow: /\n${SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ""}`);
 if (SITE_URL) {
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
