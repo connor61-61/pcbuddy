@@ -419,6 +419,8 @@
   .ov-verdict{ font-size: 15px; color: var(--text); margin-top: 4px; line-height: 1.5; }
   .ov-side .bn{ margin-top: 16px; }
   .what-next{ margin-top: 26px; }
+  .breakdown{ margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); }
+  .breakdown .meters{ margin: 0; display: grid; gap: 8px; }
   .what-next .section-title{ font-size: 17px; }
   details.fine{ margin-top: 16px; }
   details.fine > summary{ cursor: pointer; color: var(--signal); font-size: 14px; font-weight: 600; }
@@ -3845,6 +3847,10 @@ function renderResults(inputs) {
           </div>
           <div><div class="ov-label" style="color:${scoreColor}">${scoreLabel}</div><div class="ov-verdict">${verdict}</div></div>
         </div>
+        <div class="breakdown">
+          <div class="bn-title" style="font-size:12.5px;color:var(--text-dim);font-weight:500;margin-bottom:6px;">Score breakdown — how each part compares to today's best (100 = top of the line)</div>
+          <div class="meters">${meterHtml}</div>
+        </div>
         ${bnHtml}
         <div class="share-row">
           <button type="button" class="mini-btn" id="rig-btn">🖼 Get my rig card</button>
@@ -3936,9 +3942,8 @@ function renderResults(inputs) {
   }
   const how = document.createElement("details");
   how.className = "howcalc";
-  how.innerHTML = `<summary>Score breakdown &amp; how it's calculated</summary><div class="meters" style="margin-top:12px;max-width:520px;">${meterHtml}</div>
-    <p>It blends your CPU and graphics card's performance tier with RAM, storage and cooling, compared with what's typically needed for ${esc(req.label)}. It's a general guide built from tier comparisons, not a measured benchmark.</p>`;
-  how.querySelectorAll(".meter-fill").forEach(f => { f.style.width = f.dataset.w + "%"; });
+  how.innerHTML = `<summary>How is the score calculated?</summary>
+    <p>Each part's number above is how it compares with the fastest one you can buy today. The lowest bar is usually the best thing to upgrade. The FPS bars show something different: which part limits your FPS <em>right now</em> in the games you play. It blends your CPU and graphics card's performance tier with RAM, storage and cooling, compared with what's typically needed for ${esc(req.label)}. It's a general guide built from tier comparisons, not a measured benchmark.</p>`;
   rail.appendChild(how);
   // Hovering an upgrade pick lights up that part in the PC picture.
   rail.addEventListener("mouseover", e => { const li = e.target.closest("li[data-kind]"); scoreBlock.querySelectorAll(".pp.upg").forEach(x => x.classList.remove("upg")); if (li) { const part = scoreBlock.querySelector(`.pp[data-part="${li.dataset.kind}"]`); if (part) part.classList.add("upg"); } });
