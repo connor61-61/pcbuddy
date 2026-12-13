@@ -156,7 +156,7 @@ GAMES.forEach(g => {
   const cheapestCpu = target => CPUS.find(k => cpuOnlyFps(g, k) >= target);
   const g60 = cheapestGpu(60, "1080p"), g144 = cheapestGpu(144, "1080p"), g60q = cheapestGpu(60, "1440p");
   const t60 = g60 ? GPU_TIERS[g60] : 99;
-  const badge = t60 <= 2.6 ? ["b1", "Runs on most PCs"] : t60 <= 4.0 ? ["b2", "Needs a mid-range GPU"] : t60 <= 5.8 ? ["b3", "Needs a strong GPU"] : ["b4", "Needs a high-end GPU"];
+  const badge = t60 <= 2.3 ? ["b1", "Runs on most PCs"] : t60 <= 4.6 ? ["b2", "Needs a mid-range GPU"] : t60 <= 9 ? ["b3", "Needs a strong GPU"] : ["b4", "Needs a high-end GPU"];
   const c60 = cheapestCpu(60), c144 = cheapestCpu(144);
   let answer = `For about <strong>60 FPS at 1080p on High</strong>, you need roughly ${g60 ? `${art(g60)}<strong>${pretty(g60)}</strong>` : "a faster graphics card than any on our list"} or better, with ${c60 ? `a CPU around the <strong>${pretty(c60)}</strong>` : "a very fast CPU"} or newer.`;
   if (g.cap) answer += ` ${esc(g.name)} is locked to ${g.cap} FPS by the game, so faster hardware mainly keeps it steady.`;
@@ -200,7 +200,7 @@ write("how-it-works/index.html", page("How PCBuddy estimates FPS, bottlenecks an
 <h1>How we estimate</h1>
 <p>PCBuddy is a free tool that runs entirely in your browser. Here's exactly what's behind the numbers — and where they can be wrong.</p>
 <h2>Performance tiers</h2>
-<p>Every CPU and graphics card gets a <strong>performance tier</strong> on one shared scale, based on how they compare in gaming benchmarks. Tiers let us compare a 10-year-old i5 with a brand-new Ryzen without needing a benchmark of every possible pairing. We cover ${Object.keys(CPU_TIERS).length} CPUs and ${Object.keys(GPU_TIERS).length} graphics cards.</p>
+<p>Every CPU and graphics card gets a <strong>performance tier</strong> on one shared scale, based on how they compare in gaming benchmarks — specifically Tom's Hardware's GPU and CPU benchmark rankings (checked December 2026). A few very old or rare parts aren't in those rankings; their tiers are estimated from closely related models. Tiers let us compare a 10-year-old i5 with a brand-new Ryzen without needing a benchmark of every possible pairing. We cover ${Object.keys(CPU_TIERS).length} CPUs and ${Object.keys(GPU_TIERS).length} graphics cards.</p>
 <h2>FPS estimates</h2>
 <p>Each game has a "demand" level for the GPU and CPU. Your estimated FPS is whichever of the two runs out first — that's what a bottleneck is. Higher resolutions and settings raise the GPU demand. Some games are calibrated against published benchmarks (e.g. Cyberpunk 2077, Fortnite and Valorant); others are rough estimates. Treat FPS as roughly <strong>±30%</strong>, and expect more with DLSS/FSR upscaling or frame generation, which we don't count.</p>
 <h2>Bottlenecks</h2>
